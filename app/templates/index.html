@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Job Recommendation Portal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row align-items-center py-5 gx-lg-5 mb-5 overflow-hidden">
+    <div class="col-lg-6 mb-5 mb-lg-0 position-relative">
+        <!-- Floating Glass Orbs for aesthetic background -->
+        <div class="position-absolute translate-middle-x" style="width: 300px; height: 300px; background: radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent); border-radius: 50%; z-index: -1; top: -50px; left: 100px;"></div>
+        
+        <h1 class="display-4 fw-bold mb-4" style="color: #1e293b; line-height: 1.1;">
+            Find Your Dream Job with <span style="background: linear-gradient(90deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">AI Intelligence</span>
+        </h1>
+        <p class="lead text-muted mb-5 pe-lg-4" style="font-size: 1.15rem; line-height: 1.8;">
+            Get personalized job recommendations powered by advanced machine learning. 
+            Connect your unique skills with thousands of world-class opportunities.
+        </p>
+        
+        <!-- Search Box (Premium Glassmorphism) -->
+        <div class="p-2 mb-5 shadow-lg border-0 bg-white bg-opacity-50" style="border-radius: 24px; backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.4); transition: all 0.3s ease; box-shadow: 0 20px 40px rgba(99, 102, 241, 0.1) !important;">
+            <form action="{{ url_for('jobs.browse_jobs') }}" method="GET">
+                <div class="input-group input-group-lg border-0 align-items-center">
+                    <span class="input-group-text border-0 bg-transparent text-primary ps-4">
+                        <i class="fas fa-search fs-5"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control border-0 bg-transparent py-3 fs-6" placeholder="Job title, keywords, or company..." id="jobSearch" style="box-shadow: none !important;">
+                    <button type="submit" class="btn btn-primary px-5 py-3 fw-bold rounded-4 shadow-sm transition-hover" 
+                            style="background: linear-gradient(135deg, #6366f1, #4f46e5); border: none; font-size: 1rem; letter-spacing: 0.5px;">
+                        Search Jobs
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-3">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5 py-3 shadow-sm transition-hover" style="border-radius: 12px; font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border: none;">
+                    <i class="fas fa-user-plus me-2"></i>I'm a Candidate
+                </a>
+                <a href="{{ url_for('employer_auth.register') }}" class="btn btn-outline-success btn-lg px-5 py-3 shadow-sm transition-hover" style="border-radius: 12px; font-weight: 700;">
+                    <i class="fas fa-building me-2"></i>Hire Talent
+                </a>
+            {% else %}
+                {% if not current_user.is_admin %}
+                <a href="{{ url_for('employer.dashboard') if current_user.is_employer else url_for('main.dashboard') }}" class="btn btn-primary btn-lg px-5 py-3 shadow-sm transition-hover" style="border-radius: 12px; font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border: none;">
+                    <i class="fas fa-chart-line me-2"></i>Return to Dashboard
+                </a>
+                {% else %}
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark btn-lg px-5 py-3 shadow-sm transition-hover" style="border-radius: 12px; font-weight: 700; background: #1e293b; border: none;">
+                    <i class="fas fa-user-shield me-2"></i>Admin Console
+                </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-6 position-relative">
+        <div class="card shadow-lg border-0 p-1 position-relative" style="border-radius: 32px; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3);">
+            <div class="card-header border-0 bg-white p-4" style="border-radius: 32px 32px 0 0;">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-bolt me-2 text-warning"></i>Recently Discovered Roles</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if featured_jobs %}
+                    <div class="row g-3">
+                    {% for job in featured_jobs[:4] %}
+                        <div class="col-12">
+                            <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}" class="text-decoration-none">
+                                <div class="p-3 rounded-4 bg-white shadow-sm border-0 transition-hover border hover-border-primary h-100">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="d-flex gap-3">
+                                            {% if job.company_logo and job.company_logo not in ['default.png', ''] %}
+                                            <img src="{{ url_for('static', filename='uploads/' + job.company_logo) }}" class="rounded-4 shadow-sm" width="45" height="45" style="object-fit:cover;" alt="Logo">
+                                            {% else %}
+                                            {% set brand_cls = ['bg-gradient-brand-0', 'bg-gradient-brand-1', 'bg-gradient-brand-2', 'bg-gradient-brand-3'] | random %}
+                                            <div class="avatar-sm rounded-4 shadow-sm text-white d-flex align-items-center justify-content-center fw-bold fs-5 {{ brand_cls }}" 
+                                                 style="width: 45px; height: 45px;">
+                                                {{ job.company[0].upper() if job.company else 'C' }}
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0 fw-bold text-dark">{{ job.title }}</h6>
+                                                <div class="text-muted small"><i class="fas fa-building me-1"></i>{{ job.company }}</div>
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success px-3 rounded-pill fw-bold">New</span>
+                                    </div>
+                                    <div class="mt-3 d-flex justify-content-between align-items-center">
+                                        <small class="text-muted"><i class="far fa-calendar-alt me-1"></i>{{ job.created_at.strftime('%b %d') }}</small>
+                                        <span class="text-primary fw-bold" style="font-size: 0.85rem;">View <i class="fas fa-arrow-right ms-1"></i></span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section (Premium Glassmorphism) -->
+<div class="container my-5 py-4">
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm text-center transition-hover position-relative overflow-hidden" 
+                 style="background: white; border: 1px solid #f1f5f9;">
+                <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex mb-3">
+                    <i class="fas fa-briefcase fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-1" style="color:#1e293b;">{{ total_active_jobs }}</h3>
+                <p class="text-muted small fw-bold text-uppercase tracking-wider mb-0">Active Jobs</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm text-center transition-hover" style="background: white; border: 1px solid #f1f5f9;">
+                <div class="p-3 bg-success bg-opacity-10 text-success rounded-circle d-inline-flex mb-3">
+                    <i class="fas fa-building fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-1" style="color:#1e293b;">{{ total_companies }}</h3>
+                <p class="text-muted small fw-bold text-uppercase tracking-wider mb-0">Companies</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm text-center transition-hover" style="background: white; border: 1px solid #f1f5f9;">
+                <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex mb-3">
+                    <i class="fas fa-users fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-1" style="color:#1e293b;">{{ total_job_seekers }}</h3>
+                <p class="text-muted small fw-bold text-uppercase tracking-wider mb-0">Seekers</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card p-4 rounded-4 shadow-sm text-center transition-hover" style="background: white; border: 1px solid #f1f5f9;">
+                <div class="p-3 bg-info bg-opacity-10 text-info rounded-circle d-inline-flex mb-3">
+                    <i class="fas fa-chart-line fa-lg"></i>
+                </div>
+                <h3 class="fw-bold mb-1" style="color:#1e293b;">{{ success_rate }}{% if success_rate != 'N/A' %}%{% endif %}</h3>
+                <p class="text-muted small fw-bold text-uppercase tracking-wider mb-0">Match Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features & Values -->
+<div class="container my-5 py-5">
+    <div class="text-center mb-5 pb-3">
+        <h2 class="display-6 fw-bold mb-3">The AI Advantage</h2>
+        <p class="lead text-muted mx-auto" style="max-width: 600px;">Stop applying blindly. Let our neural engine connect you with roles that truly fit your trajectory.</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="feature-card h-100 p-5 rounded-4 border-0 transition-hover" style="background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, rgba(168,85,247,0.05) 100%);">
+                <div class="display-5 text-primary mb-4"><i class="fas fa-brain"></i></div>
+                <h4 class="fw-bold mb-3">Neural Matching</h4>
+                <p class="text-muted fw-medium leading-relaxed mb-0">Our engine cross-references hundreds of data points from your profile against job requirements for high-precision matching.</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-card h-100 p-5 rounded-4 border-0 transition-hover" style="background: linear-gradient(135deg, rgba(16,185,129,0.05) 0%, rgba(59,130,246,0.05) 100%);">
+                <div class="display-5 text-success mb-4"><i class="fas fa-bolt"></i></div>
+                <h4 class="fw-bold mb-3">Speed to Hire</h4>
+                <p class="text-muted fw-medium leading-relaxed mb-0">Skip the noise. Candidates on our platform report 3x faster response times from verified hiring managers.</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-card h-100 p-5 rounded-4 border-0 transition-hover" style="background: linear-gradient(135deg, rgba(236,72,153,0.05) 0%, rgba(139,92,246,0.05) 100%);">
+                <div class="display-5 text-purple mb-4"><i class="fas fa-shield-check"></i></div>
+                <h3 class="fw-bold h4 mb-3">Verified Network</h3>
+                <p class="text-muted fw-medium leading-relaxed mb-0">We curate every employer listing to ensure you're only interacting with legitimate, high-growth companies.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.transition-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.transition-hover:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important; }
+.hover-border-primary:hover { border-color: #6366f1 !important; }
+.tracking-wider { letter-spacing: 0.05em; }
+.text-purple { color: #7c3aed; }
+.bg-success-subtle { background-color: rgba(16, 185, 129, 0.1) !important; }
+.leading-relaxed { line-height: 1.7; }
+</style>
+
+<script>
+document.getElementById('jobSearch').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        window.location.href = `{{ url_for('jobs.browse_jobs') }}?search=${encodeURIComponent(e.target.value)}`;
+    }
+});
+</script>
+{% endblock %}

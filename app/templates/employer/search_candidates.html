@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Talent Discovery - Employer Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent), radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.05), transparent); min-height: 90vh;">
+    
+    <!-- Talent Discovery Header -->
+    <div class="d-flex justify-content-between align-items-end mb-5 p-4 rounded-4 shadow-sm" 
+         style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3);">
+        <div>
+            <h1 class="h2 fw-bold mb-1" style="background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Talent Discovery
+            </h1>
+            <p class="text-muted mb-0"><i class="fas fa-users me-2"></i> Find the perfect match for your open positions among thousands of candidates.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">
+                <i class="fas fa-database me-1"></i> {{ candidates|length if candidates else 0 }} Profiles Found
+            </span>
+        </div>
+    </div>
+
+    <!-- Advanced Search & Filter Bar -->
+    <div class="card border-0 rounded-4 shadow-sm mb-5 overflow-hidden" 
+         style="background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.4);">
+        <div class="card-body p-4">
+            <form method="GET" class="row g-3 align-items-center">
+                <div class="col-lg-4">
+                    <div class="input-group bg-light rounded-3 px-2">
+                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control bg-transparent border-0 py-3 shadow-none" 
+                               name="search" placeholder="Search by name or skills..." value="{{ search or '' }}">
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="input-group bg-light rounded-3 px-2">
+                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="fas fa-tags"></i></span>
+                        <input type="text" class="form-control bg-transparent border-0 py-3 shadow-none" 
+                               name="skills" placeholder="Specific technical skills..." value="{{ skills or '' }}">
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="input-group bg-light rounded-3 px-2">
+                        <span class="input-group-text bg-transparent border-0 text-muted"><i class="fas fa-briefcase"></i></span>
+                        <input type="number" class="form-control bg-transparent border-0 py-3 shadow-none" 
+                               name="experience" placeholder="Min. Experience (years)" value="{{ experience or '' }}" min="0">
+                    </div>
+                </div>
+                <div class="col-lg-2">
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 shadow-sm fw-bold transition-all hover-lift">
+                        Refine Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Candidate Results Grid -->
+    {% if candidates %}
+        <div class="row g-4">
+            {% for candidate in candidates %}
+            <div class="col-md-6 col-xl-4 mb-3">
+                <div class="card border-0 rounded-4 shadow-sm h-100 transition-all hover-lift" 
+                     style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="me-3 position-relative">
+                                <img src="{{ url_for('static', filename='uploads/' + (candidate.profile_pic or 'default-avatar.png')) }}" 
+                                     class="rounded-circle shadow-sm" width="70" height="70" style="object-fit: cover;" alt="Avatar">
+                                <div class="status-indicator bg-{{ 'success' if candidate.is_active else 'secondary' }}"></div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold text-dark mb-0 font-display">{{ candidate.full_name }}</h5>
+                                <p class="text-muted small mb-0"><i class="fas fa-envelope me-1"></i> {{ candidate.email }}</p>
+                                <div class="mt-1">
+                                    {% if candidate.location %}
+                                        <span class="small text-muted me-2"><i class="fas fa-map-marker-alt me-1"></i> {{ candidate.location }}</span>
+                                    {% endif %}
+                                    {% if candidate.experience_years %}
+                                        <span class="small text-muted"><i class="fas fa-briefcase me-1"></i> {{ candidate.experience_years }}y</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="text-xs fw-bold text-uppercase text-muted mb-2 ls-1" style="font-size: 10px;">Primary Toolkit</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if candidate.skills %}
+                                    {% for skill in candidate.get_skills_list()[:6] %}
+                                        <span class="badge bg-light text-primary fw-normal px-2 py-1 rounded-pill" style="font-size: 11px;">{{ skill }}</span>
+                                    {% endfor %}
+                                    {% if candidate.get_skills_list()|length > 6 %}
+                                        <span class="text-muted small">+{{ (candidate.get_skills_list()|length) - 6 }} more</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted small italic">No skills listed.</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 pt-2 border-top border-light">
+                            <a href="{{ url_for('portfolio.view_portfolio', username=candidate.username) }}" 
+                               class="btn btn-outline-primary btn-sm flex-fill rounded-pill py-2 fw-semibold" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i> Portfolio
+                            </a>
+                            <button class="btn btn-light btn-sm rounded-circle p-2" title="Save Candidate">
+                                <i class="far fa-heart text-danger"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5 rounded-5" style="background: rgba(255,255,255,0.3); border: 2px dashed rgba(99, 102, 241, 0.2);">
+            <div class="p-5">
+                <i class="fas fa-user-astronaut fa-4x text-primary opacity-25 mb-4"></i>
+                <h3 class="fw-bold text-dark">No Talent Discovered</h3>
+                <p class="text-muted mx-auto" style="max-width: 400px;">We couldn't find any candidates matching your current filters. Try broadening your reach with different skills or locations.</p>
+                <a href="{{ url_for('employer.search_candidates') }}" class="btn btn-primary rounded-pill px-5 mt-3 shadow-sm transition-all hover-lift">
+                    Clear All Filters
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .transition-all { transition: all 0.3s ease; }
+    .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(99, 102, 241, 0.15) !important; }
+    .ls-1 { letter-spacing: 1px; }
+    .status-indicator {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+    .font-display { font-family: 'Inter', sans-serif; }
+    .text-xs { font-size: 0.75rem; }
+    
+    /* Input Group Focus Effects */
+    .input-group:focus-within {
+        background-color: #fff !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Job Recommendation Portal{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-rocket"></i> JobRecommender
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto ms-4">
+                    {% if current_user.is_authenticated and current_user.is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold text-primary" href="{{ url_for('admin.dashboard') }}">
+                                <i class="fas fa-chart-pie me-1"></i> Terminal
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.users') }}">
+                                <i class="fas fa-user-astronaut me-1"></i> Seekers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.employers') }}">
+                                <i class="fas fa-building me-1"></i> Enterprises
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.jobs') }}">
+                                <i class="fas fa-briefcase me-1"></i> Careers
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin.applications') }}">
+                                <i class="fas fa-file-alt me-1"></i> Applications
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}">
+                                <i class="fas fa-home me-1"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('jobs.browse_jobs') }}">
+                                <i class="fas fa-search me-1"></i> Browse Jobs
+                            </a>
+                        </li>
+                        {% if current_user.is_authenticated and not current_user.is_employer %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('main.dashboard') }}">
+                                    <i class="fas fa-chart-line me-1"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('jobs.saved_jobs') }}">
+                                    <i class="fas fa-bookmark me-1"></i> Saved Jobs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('main.interview_prep') }}">
+                                    <i class="fas fa-brain me-1"></i> Interview Prep
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <img src="{{ url_for('static', filename='uploads/' + (current_user.profile_pic or 'default-avatar.png')) }}" 
+                                     class="rounded-circle me-2 shadow-sm border border-2 border-white" width="35" height="35" alt="Avatar" style="object-fit: cover;">
+                                <span class="fw-semibold">{{ current_user.full_name }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+                                {% if current_user.is_admin %}
+                                    <li>
+                                        <a class="dropdown-item py-2 text-danger fw-bold" href="{{ url_for('admin.dashboard') }}">
+                                            <i class="fas fa-shield-alt me-2"></i> Return to Terminal
+                                        </a>
+                                    </li>
+                                {% elif current_user.is_employer %}
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{{ url_for('employer.dashboard') }}">
+                                            <i class="fas fa-chart-line me-2 text-success"></i> Employer Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{{ url_for('employer.my_jobs') }}">
+                                            <i class="fas fa-briefcase me-2 text-info"></i> My Jobs
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{{ url_for('employer.create_job') }}">
+                                            <i class="fas fa-plus-circle me-2 text-primary"></i> Post Job
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{{ url_for('portfolio.view_portfolio', username=current_user.username) }}">
+                                            <i class="fas fa-user me-2 text-primary"></i> My Portfolio
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item py-2" href="{{ url_for('auth.profile') }}">
+                                        <i class="fas fa-cog me-2 text-info"></i> Profile Settings
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{{ url_for('employer_auth.logout' if current_user.is_employer else 'auth.logout') }}">
+                                        <i class="fas fa-sign-out-alt me-2 text-danger"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-sign-in-alt me-1"></i> Login
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('auth.login') }}"><i class="fas fa-user me-2"></i> Job Seeker Login</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('employer_auth.login') }}"><i class="fas fa-building me-2"></i> Employer Login</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown ms-2">
+                            <a class="btn btn-light dropdown-toggle" href="#" id="registerDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-plus me-1"></i> Sign Up
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('auth.register') }}"><i class="fas fa-user me-2"></i> Job Seeker Sign Up</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('employer_auth.register') }}"><i class="fas fa-building me-2"></i> Employer Sign Up</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages (Glassmorphism 2.0) -->
+    <div class="flash-messages-container position-fixed top-0 start-50 translate-middle-x mt-4" style="z-index: 1080; min-width: 320px; max-width: 500px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-lg animate__animated animate__fadeInDown" role="alert" 
+                         style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 16px; color: #1e293b;">
+                        <div class="d-flex align-items-center">
+                            <div class="alert-icon-wrap me-3 d-flex align-items-center justify-content-center alert-icon-bg-{{ category if category in ['success', 'warning'] else ('danger' if category == 'error' else 'info') }}" style="width: 32px; height: 32px; border-radius: 10px;">
+                                <i class="fas fa-{% if category == 'success' %}check{% elif category in ['danger', 'error'] %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} alert-icon-color-{{ category if category in ['success', 'warning'] else ('danger' if category == 'error' else 'info') }}"></i>
+                            </div>
+                            <div class="flex-grow-1 fw-medium" style="font-size: 0.92rem;">{{ message }}</div>
+                            <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.75rem;"></button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-modern mt-5">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand mb-3">
+                        <i class="fas fa-rocket"></i> JobRecommender
+                    </div>
+                    <p class="footer-description">
+                        Find your dream job with AI-powered recommendations tailored to your skills and experience.
+                    </p>
+                    <div class="social-links mt-4">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title">Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('main.about') }}"><i class="fas fa-chevron-right me-2"></i>About Us</a></li>
+                        <li><a href="{{ url_for('main.contact') }}"><i class="fas fa-chevron-right me-2"></i>Contact</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Privacy Policy</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-title">For Employers</h5>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('employer.create_job') }}"><i class="fas fa-chevron-right me-2"></i>Post a Job</a></li>
+                        <li><a href="{{ url_for('employer.search_candidates') }}"><i class="fas fa-chevron-right me-2"></i>Browse Candidates</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Pricing Plans</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Success Stories</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-title">Newsletter</h5>
+                    <p class="footer-description">Subscribe to get the latest job updates.</p>
+                    <div class="newsletter-form">
+                        <input type="email" class="form-control" placeholder="Your email">
+                        <button class="btn btn-primary mt-2 w-100">
+                            <i class="fas fa-paper-plane me-2"></i>Subscribe
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p class="mb-0">© 2026 JobRecommender. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <p class="mb-0">Made with Job Recruiter Team</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Premium Floating Chatbot -->
+    <div class="chatbot-float-container">
+        <button id="chatbotToggle" class="chatbot-trigger" onclick="toggleChatbot()">
+            <i class="fas fa-comment-dots"></i>
+            <span class="notification-badge"></span>
+        </button>
+
+        <div id="chatbotWindow" class="premium-chat-window">
+            <div class="chat-glass-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="mini-bot-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 text-white fw-bold">Career Bot</h6>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="online-pulse"></span>
+                            <small class="text-white-50" style="font-size: 10px;">Ready to help</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-btns">
+                    <button class="btn btn-link text-white p-1" onclick="minimizeChatbot()"><i class="fas fa-minus"></i></button>
+                    <button class="btn btn-link text-white p-1" onclick="toggleChatbot()"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
+            <div class="chat-glass-body" id="floatChatMessages">
+                <div class="chatbot-message bot">
+                    <div class="chatbot-message-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="chatbot-message-content">
+                        <p>Hi! I can help you find jobs or answer career questions. What's on your mind?</p>
+                        <div class="chatbot-suggestions">
+                            <button onclick="sendFloatMessage('Find me a job')">🔍 Find me a job</button>
+                            <button onclick="sendFloatMessage('Latest vacancies')">🆕 Latest vacancies</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-glass-footer">
+                <div class="input-group-glass">
+                    <input type="text" id="floatChatInput" placeholder="Ask anything..." onkeypress="handleFloatKeyPress(event)">
+                    <button onclick="sendFloatMessage()" class="glass-send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    /* Flash Message Generic Styles */
+    .alert-icon-bg-success { background: rgba(16,185,129,0.15) !important; }
+    .alert-icon-color-success { color: #10b981 !important; }
+    .alert-icon-bg-danger { background: rgba(239,68,68,0.15) !important; }
+    .alert-icon-color-danger { color: #ef4444 !important; }
+    .alert-icon-bg-warning { background: rgba(245,158,11,0.15) !important; }
+    .alert-icon-color-warning { color: #f59e0b !important; }
+    .alert-icon-bg-info { background: rgba(59,130,246,0.15) !important; }
+    .alert-icon-color-info { color: #3b82f6 !important; }
+    /* Premium Avatar Gradient Fallbacks */
+    .bg-gradient-employer { background: linear-gradient(135deg, #10b981, #059669) !important; color: white !important; }
+    .bg-gradient-admin { background: linear-gradient(135deg, #6366f1, #4f46e5) !important; color: white !important; }
+    .bg-gradient-seeker { background: linear-gradient(135deg, #3b82f6, #2563eb) !important; color: white !important; }
+    .bg-gradient-brand-0 { background: linear-gradient(135deg, #6366f1, #a855f7) !important; color: white !important; }
+    .bg-gradient-brand-1 { background: linear-gradient(135deg, #3b82f6, #06b6d4) !important; color: white !important; }
+    .bg-gradient-brand-2 { background: linear-gradient(135deg, #10b981, #3b82f6) !important; color: white !important; }
+    .bg-gradient-brand-3 { background: linear-gradient(135deg, #f59e0b, #ef4444) !important; color: white !important; }
+    
+    /* Floating Chatbot Premium Styles */
+    .chatbot-float-container {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 2000;
+    }
+
+    .chatbot-trigger {
+        width: 65px;
+        height: 65px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        color: white;
+        border: none;
+        font-size: 1.8rem;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .chatbot-trigger:hover {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 15px 35px rgba(99, 102, 241, 0.6);
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 15px;
+        height: 15px;
+        background: #ef4444;
+        border: 3px solid white;
+        border-radius: 50%;
+        animation: pulse-red 2s infinite;
+    }
+
+    @keyframes pulse-red {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .premium-chat-window {
+        position: absolute;
+        bottom: 80px;
+        right: 0;
+        width: 380px;
+        height: 550px;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        transform-origin: bottom right;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .premium-chat-window.show {
+        display: flex;
+        animation: chatOpen 0.4s ease-out;
+    }
+
+    @keyframes chatOpen {
+        from { opacity: 0; transform: scale(0.8) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .chat-glass-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        padding: 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mini-bot-avatar {
+        width: 35px;
+        height: 35px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .online-pulse {
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        box-shadow: 0 0 8px #22c55e;
+    }
+
+    .chat-glass-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .chat-glass-body::-webkit-scrollbar { width: 4px; }
+    .chat-glass-body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+    .chatbot-message { display: flex; gap: 10px; animation: msgSlide 0.3s ease-out; }
+    @keyframes msgSlide { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .chatbot-message.bot { align-self: flex-start; }
+    .chatbot-message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+    .chatbot-message-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+    }
+
+    .bot .chatbot-message-avatar { background: #f1f5f9; color: #6366f1; }
+    .user .chatbot-message-avatar { background: #6366f1; color: white; }
+
+    .chatbot-message-content {
+        background: white;
+        padding: 0.8rem 1rem;
+        border-radius: 15px;
+        max-width: 85%;
+        font-size: 0.9rem;
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .user .chatbot-message-content {
+        background: #6366f1;
+        color: white;
+        border: none;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .chatbot-suggestions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .chatbot-suggestions button {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        color: #475569;
+        text-align: left;
+        transition: all 0.2s;
+    }
+
+    .chatbot-suggestions button:hover {
+        background: #6366f1;
+        color: white;
+        border-color: #6366f1;
+    }
+
+    .chat-glass-footer {
+        padding: 1.25rem;
+        background: rgba(255, 255, 255, 0.5);
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .input-group-glass {
+        display: flex;
+        gap: 8px;
+        background: white;
+        padding: 6px;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .input-group-glass input {
+        flex: 1;
+        border: none;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .input-group-glass input:focus { outline: none; }
+
+    .glass-send-btn {
+        width: 35px;
+        height: 35px;
+        background: #6366f1;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .glass-send-btn:hover { background: #4f46e5; transform: scale(1.05); }
+
+    .chatbot-typing { display: flex; gap: 4px; padding: 5px 10px; background: white; border-radius: 12px; width: fit-content; }
+    .chatbot-typing-dot { width: 5px; height: 5px; background: #94a3b8; border-radius: 50%; animation: float-dot 1s infinite; }
+    @keyframes float-dot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    @media (max-width: 576px) {
+        .premium-chat-window {
+            width: calc(100vw - 40px);
+            height: calc(100vh - 120px);
+            right: -10px;
+        }
+    }
+    </style>
+
+    <script>
+    let floatSessionData = null;
+    let isFloatTyping = false;
+
+    function toggleChatbot() {
+        const win = document.getElementById('chatbotWindow');
+        const trigger = document.getElementById('chatbotToggle');
+        win.classList.toggle('show');
+        if (win.classList.contains('show')) {
+            document.getElementById('floatChatInput').focus();
+            const badge = trigger.querySelector('.notification-badge');
+            if (badge) badge.style.display = 'none';
+        }
+    }
+
+    function minimizeChatbot() {
+        document.getElementById('chatbotWindow').classList.remove('show');
+    }
+
+    function handleFloatKeyPress(e) {
+        if (e.key === 'Enter') sendFloatMessage();
+    }
+
+    function sendFloatMessage(txt) {
+        const inp = document.getElementById('floatChatInput');
+        const msg = txt || (inp ? inp.value.trim() : '');
+        if (!msg || isFloatTyping) return;
+
+        addFloatBubble(msg, 'user');
+        if (!txt && inp) inp.value = '';
+
+        showFloatLoader();
+        
+        fetch('/chatbot/message', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ 
+                message: msg,
+                session: floatSessionData
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            hideFloatLoader();
+            if (data.session !== undefined) floatSessionData = data.session;
+            renderFloatBotResponse(data);
+        })
+        .catch(err => {
+            hideFloatLoader();
+            addFloatBubble("Sorry, I'm having trouble connecting. Please try again.", 'bot');
+            console.error(err);
+        });
+    }
+
+    function addFloatBubble(text, sender) {
+        const box = document.getElementById('floatChatMessages');
+        const div = document.createElement('div');
+        div.className = `chatbot-message ${sender}`;
+        div.innerHTML = `
+            <div class="chatbot-message-avatar"><i class="fas fa-${sender === 'user' ? 'user' : 'robot'}"></i></div>
+            <div class="chatbot-message-content">${escapeHTML(text)}</div>
+        `;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function renderFloatBotResponse(data) {
+        const box = document.getElementById('floatChatMessages');
+        const div = document.createElement('div');
+        div.className = 'chatbot-message bot';
+        
+        let html = `<p>${data.message.replace(/\n/g, '<br>')}</p>`;
+        
+        if (data.jobs && data.jobs.length > 0) {
+            data.jobs.slice(0, 3).forEach(j => {
+                html += `
+                    <div class="chatbot-job-card">
+                        <h6>${escapeHTML(j.title)}</h6>
+                        <small><i class="fas fa-building me-1"></i> ${escapeHTML(j.company)}</small><br>
+                        <a href="/jobs/${j.id}" class="btn btn-sm btn-primary mt-2 w-100" target="_blank">View</a>
+                    </div>
+                `;
+            });
+        }
+        
+        if (data.suggestions && data.suggestions.length > 0) {
+            html += '<div class="chatbot-suggestions">';
+            data.suggestions.forEach(s => {
+                html += `<button onclick="sendFloatMessage('${escapeHTML(s)}')">${escapeHTML(s)}</button>`;
+            });
+            html += '</div>';
+        }
+
+        div.innerHTML = `
+            <div class="chatbot-message-avatar"><i class="fas fa-robot"></i></div>
+            <div class="chatbot-message-content">${html}</div>
+        `;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function showFloatLoader() {
+        isFloatTyping = true;
+        const box = document.getElementById('floatChatMessages');
+        const loader = document.createElement('div');
+        loader.id = 'floatLoader';
+        loader.className = 'chatbot-message bot';
+        loader.innerHTML = `
+            <div class="chatbot-message-avatar"><i class="fas fa-robot"></i></div>
+            <div class="chatbot-typing">
+                <div class="chatbot-typing-dot"></div>
+                <div class="chatbot-typing-dot"></div>
+                <div class="chatbot-typing-dot"></div>
+            </div>
+        `;
+        box.appendChild(loader);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function hideFloatLoader() {
+        isFloatTyping = false;
+        const l = document.getElementById('floatLoader');
+        if (l) l.remove();
+    }
+
+    function escapeHTML(t) {
+        const d = document.createElement('div');
+        d.textContent = t;
+        return d.innerHTML;
+    }
+    </script>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Global Scripts & Utilities -->
+    <script>
+        // Global Bootstrap 5 Form Validation
+        (function () {
+            'use strict'
+            const forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+
+        // Global Image Error Handling
+        document.addEventListener('error', function(e) {
+            if (e.target.tagName.toLowerCase() === 'img' && e.target.src.includes('/uploads/')) {
+                const defaultAvatar = "{{ url_for('static', filename='uploads/default-avatar.png') }}";
+                if (e.target.src !== window.location.origin + defaultAvatar) {
+                    e.target.src = defaultAvatar;
+                }
+            }
+        }, true);
+
+        /**
+         * Global Toast Notification (Glassmorphism 2.0)
+         * @param {string} message - The message to display
+         * @param {string} type - 'success', 'danger', 'info', 'warning'
+         */
+        function showToast(message, type = 'info') {
+            const container = document.querySelector('.flash-messages-container');
+            if (!container) return;
+            
+            const id = 'toast-' + Math.random().toString(36).substr(2, 9);
+            const icon = {'success':'check','danger':'exclamation-circle','warning':'exclamation-triangle','info':'info-circle'}[type]||'info-circle';
+            const bgColor = {'success':'rgba(16,185,129,0.15)','danger':'rgba(239,68,68,0.15)','warning':'rgba(245,158,11,0.15)','info':'rgba(59,130,246,0.15)'}[type];
+            const textColor = {'success':'#10b981','danger':'#ef4444','warning':'#f59e0b','info':'#3b82f6'}[type];
+
+            const toastHtml = `
+                <div id="${id}" class="alert alert-${type} alert-dismissible fade show shadow-lg animate__animated animate__fadeInDown" role="alert" 
+                     style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 16px; color: #1e293b; margin-bottom: 0.75rem;">
+                    <div class="d-flex align-items-center">
+                        <div class="alert-icon-wrap me-3 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; border-radius: 10px; background: ${bgColor};">
+                            <i class="fas fa-${icon}" style="color: ${textColor};"></i>
+                        </div>
+                        <div class="flex-grow-1 fw-medium" style="font-size: 0.92rem;">${message}</div>
+                        <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.75rem;"></button>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', toastHtml);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                const toast = document.getElementById(id);
+                if (toast) {
+                    try {
+                        const bsAlert = new bootstrap.Alert(toast);
+                        bsAlert.close();
+                    } catch(e) {
+                        toast.remove();
+                    }
+                }
+            }, 5000);
+        }
+
+        /**
+         * Global File Validator
+         * @param {HTMLInputElement} input - The file input element
+         * @param {number} maxSizeMB - Max allowed size in MB
+         * @param {string[]} allowedExtensions - Array of allowed extensions (lowercase)
+         */
+        function validateFile(input, maxSizeMB, allowedExtensions = []) {
+            if (!input.files || !input.files[0]) return true;
+            const file = input.files[0];
+            const sizeMB = file.size / (1024 * 1024);
+            const extension = file.name.split('.').pop().toLowerCase();
+            
+            if (sizeMB > maxSizeMB) {
+                showToast(`File too large (${sizeMB.toFixed(1)}MB). Max: ${maxSizeMB}MB.`, 'danger');
+                input.value = '';
+                return false;
+            }
+            
+            if (allowedExtensions.length > 0 && !allowedExtensions.includes(extension)) {
+                showToast(`Invalid file type. Allowed: ${allowedExtensions.join(', ')}`, 'danger');
+                input.value = '';
+                return false;
+            }
+            
+            return true;
+        }
+    </script>
+</body>
+</html>

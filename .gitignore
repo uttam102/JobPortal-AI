@@ -1,0 +1,47 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Flask / Instance
+instance/
+*.db
+
+# Sensitive information
+.env
+all_logins.txt
+
+# Project Reports and Documentation
+*.docx
+JobPortal_Documentation_*.txt
+README_RUN_SERVER.txt
+project_database_queries.txt
+
+# Utility and Development scripts
+check_counts.py
+check_schema.py
+debug_ml.py
+fix_db_stats.py
+generate_combined_report.py
+generate_db_report.py
+generate_report.py
+inspect_db.py
+migrate_db.py
+reset_admin.py
+seed_employer_data.py
+seed_portfolio_data.py
+update_db.py
+
+# OS generated files
+Thumbs.db
+.DS_Store

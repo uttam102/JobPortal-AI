@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Postings - Employer Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%); min-height: 90vh;">
+    
+    <!-- Premium Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5 p-4 rounded-4 shadow-sm" 
+         style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3);">
+        <div>
+            <h1 class="h3 fw-bold mb-1" style="background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Your Job Postings
+            </h1>
+            <p class="text-muted mb-0">You have {{ jobs.total }} active listings across our network.</p>
+        </div>
+        <a href="{{ url_for('employer.create_job') }}" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm transition-all hover-lift">
+            <i class="fas fa-plus me-2"></i> Post New Job
+        </a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="d-inline-flex p-1 mb-4 bg-white bg-opacity-50 rounded-pill border border-light shadow-sm">
+        <a class="px-4 py-2 rounded-pill text-decoration-none transition-all {{ 'bg-primary text-white shadow-sm' if status == 'all' else 'text-muted hover-bg-light' }}" 
+           href="{{ url_for('employer.my_jobs', status='all') }}">All Listings</a>
+        <a class="px-4 py-2 rounded-pill text-decoration-none transition-all {{ 'bg-primary text-white shadow-sm' if status == 'active' else 'text-muted hover-bg-light' }}" 
+           href="{{ url_for('employer.my_jobs', status='active') }}">Active</a>
+        <a class="px-4 py-2 rounded-pill text-decoration-none transition-all {{ 'bg-primary text-white shadow-sm' if status == 'inactive' else 'text-muted hover-bg-light' }}" 
+           href="{{ url_for('employer.my_jobs', status='inactive') }}">Inactive</a>
+    </div>
+
+    <!-- Jobs Grid -->
+    {% if jobs.items %}
+        <div class="row g-4 mb-5">
+            {% for job in jobs.items %}
+            <div class="col-xl-4 col-md-6" id="job-card-{{ job.id }}">
+                <div class="card border-0 rounded-4 shadow-sm h-100 transition-all hover-lift overflow-hidden {{ 'inactive-card' if not job.is_active }}" 
+                     style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.4); min-height: 380px;">
+                    
+                    <div class="card-header bg-transparent border-0 p-4 pb-0 d-flex justify-content-between align-items-start">
+                        <div class="d-flex flex-column gap-2">
+                            <span class="badge rounded-pill px-3 py-2 fw-bold shadow-sm {% if job.is_active %}bg-success text-white bg-opacity-75{% else %}bg-secondary text-white bg-opacity-75{% endif %}" 
+                                  id="status-badge-{{ job.id }}" style="font-size: 11px; letter-spacing: 0.5px;">
+                                <i class="fas {% if job.is_active %}fa-circle-check{% else %}fa-circle-pause{% endif %} me-1"></i>
+                                {{ 'ACTIVE' if job.is_active else 'PAUSED' }}
+                            </span>
+                            {% if job.is_featured %}
+                                <span class="badge bg-warning text-white rounded-pill px-3 py-2 shadow-sm" style="font-size: 11px;"><i class="fas fa-crown me-1 small"></i> FEATURED</span>
+                            {% endif %}
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-white shadow-sm border-0 rounded-circle p-2 bg-white bg-opacity-50" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v text-muted"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg p-2 rounded-4 animate__animated animate__fadeIn animate__faster">
+                                <li><a class="dropdown-item rounded-3 py-2" href="{{ url_for('employer.edit_job', job_id=job.id) }}"><i class="fas fa-edit me-2 text-primary"></i> Edit Listing</a></li>
+                                <li><a class="dropdown-item rounded-3 py-2" href="{{ url_for('employer.job_detail', job_id=job.id) }}"><i class="fas fa-chart-line me-2 text-info"></i> View Performance</a></li>
+                                <li><hr class="dropdown-divider opacity-50"></li>
+                                <li><button class="dropdown-item rounded-3 py-2 text-danger" onclick="deleteJob('{{ job.id }}')"><i class="fas fa-trash-alt me-2"></i> Delete Job</button></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 pt-4">
+                        <h4 class="fw-bold mb-1 text-dark">{{ job.title }}</h4>
+                        <p class="text-muted d-flex align-items-center gap-2 mb-4" style="font-size: 13px;">
+                            <span><i class="fas fa-location-dot text-primary opacity-75"></i> {{ job.location }}</span>
+                            <span class="opacity-25">•</span>
+                            <span><i class="fas fa-briefcase text-primary opacity-75"></i> {{ job.job_type }}</span>
+                        </p>
+                        
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="p-3 rounded-4 border border-white border-opacity-50 text-center" style="background: rgba(99, 102, 241, 0.05);">
+                                    <div class="h4 fw-bold mb-0 text-primary">{{ job.applications_count }}</div>
+                                    <div class="text-xs text-uppercase text-muted fw-bold" style="font-size: 9px; letter-spacing: 1px;">Applicants</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 rounded-4 border border-white border-opacity-50 text-center" style="background: rgba(16, 185, 129, 0.05);">
+                                    <div class="h4 fw-bold mb-0 text-success">{{ job.views_count }}</div>
+                                    <div class="text-xs text-uppercase text-muted fw-bold" style="font-size: 9px; letter-spacing: 1px;">Job Views</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-top border-white border-opacity-25 p-4 d-flex justify-content-between align-items-center">
+                        <div class="text-muted small fw-medium">
+                            <i class="far fa-calendar-alt me-1"></i> Posted {{ job.created_at.strftime('%b %d, %Y') }}
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small fw-bold text-muted" style="font-size: 11px;">LIVE</span>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input custom-switch" type="checkbox" role="switch" 
+                                       id="switch-{{ job.id }}" data-job-id="{{ job.id }}" 
+                                       {% if job.is_active %}checked{% endif %}
+                                       onchange="toggleJobStatus(this)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Enhanced Pagination -->
+        {% if jobs.pages > 1 %}
+        <div class="d-flex justify-content-center pt-2">
+            <nav aria-label="Page navigation" class="bg-white bg-opacity-40 p-2 rounded-pill shadow-sm border border-white border-opacity-50" style="backdrop-filter: blur(10px);">
+                <ul class="pagination pagination-sm m-0 border-0">
+                    {% if jobs.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link border-0 rounded-circle mx-1 d-flex align-items-center justify-content-center" 
+                           href="{{ url_for('employer.my_jobs', page=jobs.prev_num, status=status) }}" style="width: 35px; height: 35px;">
+                            <i class="fas fa-chevron-left small"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in jobs.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                        {% if page_num %}
+                        <li class="page-item {{ 'active' if page_num == jobs.page else '' }}">
+                            <a class="page-link border-0 rounded-circle mx-1 d-flex align-items-center justify-content-center {{ 'bg-primary text-white shadow-sm' if page_num == jobs.page else 'bg-transparent text-dark' }}" 
+                               href="{{ url_for('employer.my_jobs', page=page_num, status=status) }}" style="width: 35px; height: 35px; font-weight: 600;">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link border-0 bg-transparent text-muted mx-1">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if jobs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link border-0 rounded-circle mx-1 d-flex align-items-center justify-content-center" 
+                           href="{{ url_for('employer.my_jobs', page=jobs.next_num, status=status) }}" style="width: 35px; height: 35px;">
+                            <i class="fas fa-chevron-right small"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5 px-4 rounded-5 bg-white bg-opacity-40 border border-white border-opacity-50 shadow-sm" style="backdrop-filter: blur(15px);">
+            <div class="mb-4 d-inline-block p-4 bg-primary bg-opacity-10 rounded-circle">
+                <i class="fas fa-briefcase fa-4x text-primary opacity-75"></i>
+            </div>
+            <h3 class="fw-bold">No jobs here yet</h3>
+            <p class="text-muted mx-auto" style="max-width: 400px;">Start your hiring journey by posting a new role to our global network of top-tier talent.</p>
+            <a href="{{ url_for('employer.create_job') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-lg mt-3 transition-all hover-lift">
+                <i class="fas fa-plus-circle me-2"></i> Post Your First Job
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .transition-all { transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+    .hover-lift:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.12) !important; z-index: 10; }
+    .hover-bg-light:hover { background: rgba(0,0,0,0.03); }
+    
+    .custom-switch { cursor: pointer; width: 3.2rem !important; height: 1.6rem !important; border-radius: 20px !important; }
+    .custom-switch:checked { background-color: #10b981; border-color: #10b981; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); }
+    
+    .inactive-card { 
+        filter: grayscale(0.6) brightness(0.95);
+        opacity: 0.85;
+    }
+    .inactive-card:hover {
+        filter: grayscale(0.2) brightness(1);
+        opacity: 1;
+    }
+
+    .pagination .page-link:hover { background: rgba(99, 102, 241, 0.15) !important; }
+
+    /* Custom Scrollbar for better UI */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.2); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.3); }
+</style>
+
+<script>
+function toggleJobStatus(el) {
+    const jobId = el.getAttribute('data-job-id');
+    const badge = document.getElementById(`status-badge-${jobId}`);
+    const card = document.getElementById(`job-card-${jobId}`);
+    
+    // Disable temporarily
+    el.disabled = true;
+
+    fetch(`/employer/job/${jobId}/toggle-status`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        el.disabled = false;
+        if (data.success) {
+            // Update UI smoothly
+            const statusLabel = data.is_active ? 'ACTIVE' : 'PAUSED';
+            const iconClass = data.is_active ? 'fa-circle-check' : 'fa-circle-pause';
+            const bgClass = data.is_active ? 'bg-success text-white bg-opacity-75' : 'bg-secondary text-white bg-opacity-75';
+            
+            badge.className = `badge rounded-pill px-3 py-2 fw-bold shadow-sm ${bgClass}`;
+            badge.innerHTML = `<i class="fas ${iconClass} me-1"></i> ${statusLabel}`;
+
+            // Toggle desaturation effect
+            if (data.is_active) {
+                card.classList.remove('inactive-card');
+            } else {
+                card.classList.add('inactive-card');
+            }
+
+            // If we are on a filtered page, remove the card with animation
+            const currentStatus = new URLSearchParams(window.location.search).get('status');
+            if ((currentStatus === 'active' && !data.is_active) || (currentStatus === 'inactive' && data.is_active)) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(10px) scale(0.95)';
+                card.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+                setTimeout(() => card.remove(), 500);
+            }
+        } else {
+            el.checked = !el.checked; // Revert
+            alert('Error updating job status: ' + (data.message || 'Unknown error'));
+        }
+    })
+    .catch(err => {
+        el.disabled = false;
+        el.checked = !el.checked;
+        console.error('Error:', err);
+    });
+}
+
+function deleteJob(jobId) {
+    if (confirm('Permanently delete this job listing? This cannot be undone.')) {
+        fetch(`/employer/job/${jobId}/delete`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                const card = document.getElementById(`job-card-${jobId}`);
+                card.classList.add('animate__animated', 'animate__fadeOutDown');
+                setTimeout(() => card.remove(), 500);
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

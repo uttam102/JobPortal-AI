@@ -1,0 +1,631 @@
+{% extends "base.html" %}
+
+{% block title %}AI Interview Prep - Job Recommendation Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== GLASSMORPHISM INTERVIEW PREP ===== */
+.interview-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    border-radius: 24px;
+    padding: 3rem 2rem;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+.interview-hero::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -15%;
+    width: 350px;
+    height: 350px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+.interview-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40%;
+    left: -10%;
+    width: 250px;
+    height: 250px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+    animation: float 8s ease-in-out infinite reverse;
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+/* Glass card */
+.glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
+    transition: all 0.3s ease;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 48px rgba(102, 126, 234, 0.25);
+}
+
+/* Category selector */
+.category-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    color: #444;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin: 0.4rem;
+}
+.category-btn:hover, .category-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+}
+
+/* Question card */
+.question-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 2rem;
+    border-left: 5px solid transparent;
+    border-image: linear-gradient(135deg, #667eea, #764ba2) 1;
+    box-shadow: 0 8px 30px rgba(102,126,234,0.12);
+    animation: slideInUp 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+.question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+}
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.question-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+/* Answer area */
+.answer-area {
+    background: rgba(248, 250, 252, 0.9);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 15px;
+    padding: 1rem 1.25rem;
+    width: 100%;
+    min-height: 120px;
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+    font-family: inherit;
+}
+.answer-area:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102,126,234,0.15);
+}
+
+/* Tip / Hint section */
+.tip-box {
+    background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
+    border-radius: 15px;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid #667eea;
+    margin-top: 1rem;
+    display: none;
+}
+.tip-box.show { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Progress bar */
+.prep-progress {
+    height: 8px;
+    border-radius: 10px;
+    background: rgba(102,126,234,0.15);
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+.prep-progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+    transition: width 0.5s ease;
+}
+
+/* Score badge */
+.score-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1rem;
+}
+.score-excellent { background: linear-gradient(135deg, #43e97b, #38f9d7); color: white; }
+.score-good { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; }
+.score-average { background: linear-gradient(135deg, #f6d365, #fda085); color: white; }
+
+/* Dark mode toggle */
+.dark-toggle {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+    z-index: 500;
+    transition: all 0.3s ease;
+}
+.dark-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(102,126,234,0.6);
+}
+
+/* Nav pills */
+.mode-tabs .nav-link {
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    color: #667eea;
+    border: 2px solid rgba(102,126,234,0.3);
+    margin: 0 0.25rem;
+    transition: all 0.3s ease;
+}
+.mode-tabs .nav-link.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: transparent;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dark Mode Toggle -->
+<button class="dark-toggle" id="darkModeToggle" title="Toggle Dark Mode" onclick="toggleDark()">
+    <i class="fas fa-moon" id="darkIcon"></i>
+</button>
+
+<!-- Hero -->
+<div class="interview-hero">
+    <div style="position: relative; z-index: 2;">
+        <div style="font-size:4rem; margin-bottom:1rem;">🎯</div>
+        <h1 style="font-weight:900; font-size:2.5rem; margin-bottom:0.75rem;">AI Interview Coach</h1>
+        <p style="font-size:1.15rem; opacity:0.9; max-width:600px; margin:0 auto 1.5rem;">
+            Practice real interview questions, get smart tips, and build your confidence before the big day.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <span class="badge" style="background:rgba(255,255,255,0.2); padding:0.6rem 1.2rem; border-radius:50px; backdrop-filter:blur(10px); font-size:0.9rem;">
+                <i class="fas fa-brain me-2"></i>AI-Powered Tips
+            </span>
+            <span class="badge" style="background:rgba(255,255,255,0.2); padding:0.6rem 1.2rem; border-radius:50px; backdrop-filter:blur(10px); font-size:0.9rem;">
+                <i class="fas fa-layer-group me-2"></i>50+ Questions
+            </span>
+            <span class="badge" style="background:rgba(255,255,255,0.2); padding:0.6rem 1.2rem; border-radius:50px; backdrop-filter:blur(10px); font-size:0.9rem;">
+                <i class="fas fa-star me-2"></i>Track Progress
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Mode Tabs -->
+<ul class="nav mode-tabs justify-content-center mb-4">
+    <li class="nav-item"><a class="nav-link active" href="#" onclick="switchMode('practice')"><i class="fas fa-dumbbell me-2"></i>Practice Mode</a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="switchMode('mock')"><i class="fas fa-clock me-2"></i>Mock Interview</a></li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="switchMode('tips')"><i class="fas fa-lightbulb me-2"></i>Quick Tips</a></li>
+</ul>
+
+<!-- ======= PRACTICE MODE ======= -->
+<div id="practiceMode">
+    <div class="glass-card">
+        <h5 class="fw-bold mb-3"><i class="fas fa-layer-group me-2" style="color:#667eea;"></i>Choose Category</h5>
+        <div id="categoryButtons">
+            <button class="category-btn active" onclick="loadQuestions('behavioral')">🤝 Behavioral</button>
+            <button class="category-btn" onclick="loadQuestions('technical')">💻 Technical</button>
+            <button class="category-btn" onclick="loadQuestions('hr')">👔 HR & General</button>
+            <button class="category-btn" onclick="loadQuestions('situational')">🧩 Situational</button>
+            <button class="category-btn" onclick="loadQuestions('leadership')">🚀 Leadership</button>
+            <button class="category-btn" onclick="loadQuestions('salary')">💰 Salary Negotiation</button>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="glass-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold" id="progressLabel">Progress: 0 / 5</span>
+            <span id="scoreDisplay" class="score-badge score-excellent" style="display:none!important;"></span>
+        </div>
+        <div class="prep-progress"><div class="prep-progress-bar" id="progressBar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="questionsContainer"></div>
+
+    <div class="text-center mt-3" id="questionNavArea" style="display:none;">
+        <button class="btn btn-outline-primary me-2" onclick="prevQuestion()"><i class="fas fa-chevron-left me-2"></i>Previous</button>
+        <button class="btn btn-primary" onclick="nextQuestion()">Next<i class="fas fa-chevron-right ms-2"></i></button>
+    </div>
+</div>
+
+<!-- ======= MOCK INTERVIEW MODE ======= -->
+<div id="mockMode" style="display:none;">
+    <div class="glass-card text-center">
+        <div style="font-size:3rem; margin-bottom:1rem;">⏱️</div>
+        <h4 class="fw-bold mb-2">Timed Mock Interview</h4>
+        <p class="text-muted mb-3">Answer 10 random questions. You have <strong>2 minutes</strong> per question.</p>
+        <button class="btn btn-primary btn-lg" onclick="startMock()"><i class="fas fa-play me-2"></i>Start Mock Interview</button>
+    </div>
+    <div id="mockQuestionArea" style="display:none;">
+        <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-bold" id="mockQLabel">Question 1 / 10</span>
+                <span class="score-badge score-average" id="mockTimer"><i class="fas fa-clock me-2"></i><span id="timerDisplay">2:00</span></span>
+            </div>
+            <div id="mockQuestion" class="mb-3 fw-semibold fs-5"></div>
+            <textarea class="answer-area" id="mockAnswer" placeholder="Type your answer here..."></textarea>
+            <div class="text-end mt-3">
+                <button class="btn btn-primary" onclick="mockNext()">Next Question <i class="fas fa-arrow-right ms-2"></i></button>
+            </div>
+        </div>
+    </div>
+    <div id="mockResults" style="display:none;" class="glass-card text-center">
+        <div style="font-size:3rem; margin-bottom:1rem;">🏆</div>
+        <h4 class="fw-bold mb-2">Mock Interview Complete!</h4>
+        <p class="text-muted mb-1" id="mockSummary"></p>
+        <button class="btn btn-primary mt-3" onclick="resetMock()"><i class="fas fa-redo me-2"></i>Try Again</button>
+    </div>
+</div>
+
+<!-- ======= QUICK TIPS MODE ======= -->
+<div id="tipsMode" style="display:none;">
+    <div class="row g-3">
+        {% set tips = [
+            ("🌟", "STAR Method", "Structure your answers: Situation, Task, Action, Result. This keeps your answers focused and impactful."),
+            ("🔍", "Research the Company", "Know the company's mission, products, and recent news. This shows genuine interest and improves your answers."),
+            ("💼", "Dress for Success", "Dress one level above the expected office attire. First impressions are formed in 7 seconds."),
+            ("🤝", "Ask Good Questions", "Always prepare 3-5 thoughtful questions for the interviewer. It shows curiosity and seriousness."),
+            ("⏰", "Arrive Early", "Arrive 10-15 minutes before the interview. Rushing causes anxiety and affects performance."),
+            ("📊", "Use Numbers", "Quantify your achievements: 'Improved performance by 40%' is far more powerful than 'improved performance'."),
+            ("👁️", "Eye Contact", "Maintain natural eye contact. It signals confidence and engagement without being staring."),
+            ("🧘", "Manage Nerves", "Before entering, take 3 deep breaths. Power posing for 2 minutes can boost confidence hormones."),
+            ("💬", "Watch Your Language", "Avoid filler words like 'um', 'uh', 'like'. Pause and think instead — it reads as confident."),
+            ("📝", "Follow Up", "Send a thank-you email within 24 hours. It sets you apart from 80% of candidates who don't."),
+        ] %}
+        {% for icon, title, desc in tips %}
+        <div class="col-md-6">
+            <div class="glass-card h-100">
+                <div class="d-flex align-items-start gap-3">
+                    <span style="font-size:2rem; line-height:1;">{{ icon }}</span>
+                    <div>
+                        <h6 class="fw-bold mb-1">{{ title }}</h6>
+                        <p class="text-muted mb-0" style="font-size:0.9rem;">{{ desc }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+// ====== QUESTION BANK ======
+const questionBank = {
+    behavioral: [
+        { q: "Tell me about yourself.", tip: "Use the Present-Past-Future formula: your current role → how you got there → where you want to go. Keep it to 2 minutes." },
+        { q: "Describe a time you dealt with a difficult coworker. How did you handle it?", tip: "Use STAR method. Focus on your actions and the resolution, not blaming the other person." },
+        { q: "Tell me about a time you failed. What did you learn?", tip: "Show self-awareness. Pick a real failure but emphasize the lesson and how you grew from it." },
+        { q: "Give an example of a goal you reached and how you achieved it.", tip: "Pick a specific, measurable goal. Quantify the results ('increased sales by 30%')." },
+        { q: "Describe a situation where you had to meet a tight deadline.", tip: "Demonstrate your time management and prioritization skills. Mention the tools or methods you used." },
+    ],
+    technical: [
+        { q: "Explain the difference between REST and GraphQL APIs.", tip: "REST uses fixed endpoints; GraphQL uses a single endpoint and lets clients specify data. Mention use cases for each." },
+        { q: "What is the difference between a list and a tuple in Python?", tip: "Lists are mutable (changeable), tuples are immutable (fixed). Tuples are faster and used for fixed data." },
+        { q: "What is SOLID principles in software engineering?", tip: "Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion. Give one example each." },
+        { q: "Explain the concept of database indexing.", tip: "An index is like a book's table of contents — it speeds up queries at the cost of more storage and slower writes." },
+        { q: "What is the difference between SQL and NoSQL databases?", tip: "SQL: structured, relational, ACID. NoSQL: flexible schema, scalable, document/key-value/graph stores. Give examples." },
+    ],
+    hr: [
+        { q: "What is your greatest strength?", tip: "Pick one specific, relevant strength. Back it with a concrete example. Don't say 'hardworking' without proof." },
+        { q: "What is your greatest weakness?", tip: "Pick a real weakness but show what you're doing to improve it. Avoid clichés like 'I work too hard'." },
+        { q: "Where do you see yourself in 5 years?", tip: "Align your goals with growth in the company. Show ambition but also loyalty and realistic thinking." },
+        { q: "Why do you want to work for this company?", tip: "Research the company first! Mention specific products, values, or achievements that genuinely attract you." },
+        { q: "Why are you leaving your current job?", tip: "Keep it positive. Focus on growth opportunities, not negatives about your current employer." },
+    ],
+    situational: [
+        { q: "If you discovered your manager made a serious mistake, what would you do?", tip: "Show respect for hierarchy while upholding integrity. Recommend a private conversation first." },
+        { q: "How would you handle a very unhappy client?", tip: "Listen first, empathize, apologize for the inconvenience, then offer a solution. Never argue." },
+        { q: "You have 3 urgent tasks due at the same time. How do you prioritize?", tip: "Mention impact/urgency matrix. Communicate with stakeholders and manage expectations proactively." },
+        { q: "What would you do if a team member was not pulling their weight on a project?", tip: "Show you'd address it directly but respectfully — a private conversation before escalating." },
+        { q: "How would you handle receiving negative feedback from your boss?", tip: "Show growth mindset: listen without defending, ask clarifying questions, create an action plan." },
+    ],
+    leadership: [
+        { q: "Tell me about a time you led a team through a difficult project.", tip: "Highlight your decision-making, communication, and how you motivated the team. Quantify the outcome." },
+        { q: "How do you motivate a team that is losing morale?", tip: "Mention understanding root causes, recognizing individual contributions, setting clear goals, and celebrating wins." },
+        { q: "Describe your leadership style.", tip: "Be honest. Mention a specific style (servant, democratic, coaching) and back it with a real example." },
+        { q: "How do you handle conflicts within your team?", tip: "Show that you listen to both sides, remain neutral, and guide the team to a win-win resolution." },
+        { q: "Tell me about a time you had to make a difficult decision quickly.", tip: "Describe the situation, your thought process, the decision, and the result. Show decisive but thoughtful leadership." },
+    ],
+    salary: [
+        { q: "What are your salary expectations?", tip: "Research market rates on Glassdoor/LinkedIn. Give a range, not an exact number. Start slightly above your target." },
+        { q: "Are you open to negotiation on salary?", tip: "Always say yes. Everything is negotiable. Mention that you're excited about the role and open to discussing." },
+        { q: "What is your current salary?", tip: "You don't legally have to answer this in many places. You can say 'I'd prefer to discuss what the role offers' or provide a range." },
+        { q: "How do you feel about a performance-based bonus structure?", tip: "Show enthusiasm. Confident performers love pay-for-performance. Ask about the metrics and historical payouts." },
+        { q: "If we can't meet your salary expectations, what else matters to you?", tip: "Mention remote work, PTO, learning budget, equity, project impact, or growth opportunities." },
+    ]
+};
+
+let currentCategory = 'behavioral';
+let currentIndex = 0;
+let answers = {};
+
+function loadQuestions(category) {
+    currentCategory = category;
+    currentIndex = 0;
+    answers = {};
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+    event && event.target && event.target.classList.add('active');
+    // Also fix active state when called from code
+    document.querySelectorAll('.category-btn').forEach(b => {
+        if (b.textContent.toLowerCase().includes(category.slice(0,4))) b.classList.add('active');
+    });
+    showQuestion();
+    document.getElementById('questionNavArea').style.display = 'flex';
+    document.getElementById('questionNavArea').style.justifyContent = 'center';
+    updateProgress();
+}
+
+function showQuestion() {
+    const questions = questionBank[currentCategory];
+    const q = questions[currentIndex];
+    const container = document.getElementById('questionsContainer');
+    
+    container.innerHTML = `
+        <div class="question-card">
+            <div class="d-flex align-items-start mb-3">
+                <span class="question-number">${currentIndex + 1}</span>
+                <div>
+                    <span class="badge mb-1" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-radius:50px;font-size:0.75rem;padding:0.3rem 0.8rem;">${currentCategory.toUpperCase()}</span>
+                    <p class="fw-semibold fs-5 mb-0" style="color:#1e293b;">${q.q}</p>
+                </div>
+            </div>
+            <textarea class="answer-area" id="answerInput" placeholder="Type your answer here... (Be specific and use examples)" 
+                onchange="saveAnswer(this.value)">${answers[currentIndex] || ''}</textarea>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                <button class="btn btn-sm btn-outline-primary" onclick="toggleTip()">
+                    <i class="fas fa-lightbulb me-1"></i>Show Tip
+                </button>
+                <button class="btn btn-sm btn-success" onclick="markDone()">
+                    <i class="fas fa-check me-1"></i>Mark as Practiced
+                </button>
+            </div>
+            <div class="tip-box" id="tipBox">
+                <strong><i class="fas fa-lightbulb me-2" style="color:#f59e0b;"></i>AI Tip:</strong> ${q.tip}
+            </div>
+        </div>
+    `;
+    updateProgress();
+}
+
+function saveAnswer(val) {
+    answers[currentIndex] = val;
+}
+
+function toggleTip() {
+    const tip = document.getElementById('tipBox');
+    tip.classList.toggle('show');
+}
+
+function markDone() {
+    const textarea = document.getElementById('answerInput');
+    if (!textarea.value.trim()) {
+        textarea.style.borderColor = '#ef4444';
+        textarea.placeholder = 'Please write your answer first!';
+        setTimeout(() => { textarea.style.borderColor = ''; }, 2000);
+        return;
+    }
+    textarea.style.borderColor = '#10b981';
+    const btn = event.target;
+    btn.innerHTML = '<i class="fas fa-check-circle me-1"></i>Practiced!';
+    btn.style.background = 'linear-gradient(135deg, #43e97b, #38f9d7)';
+    btn.style.color = 'white';
+    btn.style.border = 'none';
+    saveAnswer(textarea.value);
+}
+
+function nextQuestion() {
+    const questions = questionBank[currentCategory];
+    if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        showQuestion();
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        showQuestion();
+    }
+}
+
+function updateProgress() {
+    const questions = questionBank[currentCategory];
+    const answered = Object.values(answers).filter(a => a && a.trim()).length;
+    const pct = (currentIndex / questions.length) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `Question ${currentIndex + 1} / ${questions.length} — ${answered} answered`;
+}
+
+// ====== MOCK INTERVIEW ======
+let mockQuestions = [];
+let mockIndex = 0;
+let mockAnswers = [];
+let mockTimerInterval = null;
+let mockTimeLeft = 120;
+
+function startMock() {
+    // Pick 10 random questions from all categories
+    let all = [];
+    Object.values(questionBank).forEach(qs => all.push(...qs));
+    all = all.sort(() => Math.random() - 0.5).slice(0, 10);
+    mockQuestions = all;
+    mockIndex = 0;
+    mockAnswers = [];
+    document.querySelector('[onclick="startMock()"]').parentElement.style.display = 'none';
+    document.getElementById('mockQuestionArea').style.display = 'block';
+    showMockQuestion();
+}
+
+function showMockQuestion() {
+    document.getElementById('mockQLabel').textContent = `Question ${mockIndex + 1} / ${mockQuestions.length}`;
+    document.getElementById('mockQuestion').textContent = mockQuestions[mockIndex].q;
+    document.getElementById('mockAnswer').value = '';
+    startMockTimer();
+}
+
+function startMockTimer() {
+    clearInterval(mockTimerInterval);
+    mockTimeLeft = 120;
+    updateTimerDisplay();
+    mockTimerInterval = setInterval(() => {
+        mockTimeLeft--;
+        updateTimerDisplay();
+        if (mockTimeLeft <= 0) {
+            clearInterval(mockTimerInterval);
+            mockNext();
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const mins = Math.floor(mockTimeLeft / 60);
+    const secs = mockTimeLeft % 60;
+    document.getElementById('timerDisplay').textContent = `${mins}:${secs.toString().padStart(2,'0')}`;
+    const timerEl = document.getElementById('mockTimer');
+    if (mockTimeLeft < 30) {
+        timerEl.className = 'score-badge score-average';
+    }
+}
+
+function mockNext() {
+    clearInterval(mockTimerInterval);
+    mockAnswers.push(document.getElementById('mockAnswer').value.trim());
+    mockIndex++;
+    if (mockIndex >= mockQuestions.length) {
+        showMockResults();
+    } else {
+        showMockQuestion();
+    }
+}
+
+function showMockResults() {
+    document.getElementById('mockQuestionArea').style.display = 'none';
+    const answered = mockAnswers.filter(a => a).length;
+    document.getElementById('mockSummary').textContent = 
+        `You answered ${answered} out of ${mockQuestions.length} questions. Keep practicing to improve your speed and confidence!`;
+    document.getElementById('mockResults').style.display = 'block';
+}
+
+function resetMock() {
+    document.getElementById('mockResults').style.display = 'none';
+    document.querySelector('[onclick="startMock()"]').parentElement.style.display = 'block';
+}
+
+// ====== MODE SWITCHING ======
+function switchMode(mode) {
+    document.querySelectorAll('.mode-tabs .nav-link').forEach(l => l.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('practiceMode').style.display = mode === 'practice' ? 'block' : 'none';
+    document.getElementById('mockMode').style.display = mode === 'mock' ? 'block' : 'none';
+    document.getElementById('tipsMode').style.display = mode === 'tips' ? 'block' : 'none';
+}
+
+// ====== DARK MODE ======
+function toggleDark() {
+    document.body.classList.toggle('dark-mode');
+    const icon = document.getElementById('darkIcon');
+    icon.className = document.body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+// Restore dark mode preference
+if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.getElementById('darkIcon').className = 'fas fa-sun';
+}
+
+// Load default questions on page load
+window.onload = () => loadQuestions('behavioral');
+</script>
+
+<style>
+/* Dark mode */
+body.dark-mode {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    color: #e2e8f0;
+}
+body.dark-mode .glass-card {
+    background: rgba(30, 41, 59, 0.85);
+    border-color: rgba(102, 126, 234, 0.3);
+    color: #e2e8f0;
+}
+body.dark-mode .question-card {
+    background: rgba(30, 41, 59, 0.9);
+    color: #e2e8f0;
+}
+body.dark-mode .answer-area {
+    background: rgba(15, 23, 42, 0.8);
+    color: #e2e8f0;
+    border-color: rgba(102, 126, 234, 0.4);
+}
+body.dark-mode .category-btn {
+    background: rgba(30, 41, 59, 0.8);
+    color: #e2e8f0;
+}
+body.dark-mode .text-muted { color: #94a3b8 !important; }
+body.dark-mode .navbar { background: rgba(15, 23, 42, 0.95) !important; }
+body.dark-mode .navbar-brand span, body.dark-mode .nav-link { color: #e2e8f0 !important; }
+</style>
+{% endblock %}

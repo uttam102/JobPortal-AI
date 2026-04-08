@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} - Applicant Tracking{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent), radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.05), transparent);">
+    
+    <!-- Premium Header -->
+    <div class="d-flex justify-content-between align-items-start mb-5 p-4 rounded-4 shadow-sm" 
+         style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3);">
+        <div>
+            <div class="d-flex align-items-center mb-2">
+                <span class="badge rounded-pill px-3 py-1 me-2 {% if job.is_active %}bg-success bg-opacity-10 text-success{% else %}bg-secondary bg-opacity-10 text-muted{% endif %}">
+                    {{ 'Active' if job.is_active else 'Inactive' }}
+                </span>
+                <span class="text-muted small"><i class="fas fa-folder me-1"></i> {{ job.category.name if job.category else 'General' }}</span>
+            </div>
+            <h1 class="h2 fw-bold mb-1" style="background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                {{ job.title }}
+            </h1>
+            <p class="text-muted mb-0"><i class="fas fa-building me-2"></i> {{ job.company }} • <i class="fas fa-map-marker-alt ms-2 me-2"></i> {{ job.location }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('employer.edit_job', job_id=job.id) }}" class="btn btn-outline-primary px-4 rounded-3 transition-all hover-lift">
+                <i class="fas fa-edit me-2"></i> Edit Listing
+            </a>
+            <a href="{{ url_for('employer.my_jobs') }}" class="btn btn-light px-4 rounded-3 border-0">
+                <i class="fas fa-arrow-left me-2"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Applicant List -->
+        <div class="col-lg-8">
+            <div class="card border-0 rounded-4 shadow-sm overflow-hidden" style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px);">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <ul class="nav nav-pills custom-pills d-flex gap-2 p-1 bg-light rounded-pill" id="pills-tab" role="tablist">
+                        <li class="nav-item flex-fill" role="presentation">
+                            <button class="nav-link w-100 rounded-pill py-2 active" id="pills-pending-tab" data-bs-toggle="pill" data-bs-target="#pills-pending" type="button" role="tab">
+                                Pending <span class="badge bg-white text-primary ms-2">{{ applications_by_status.pending|length }}</span>
+                            </button>
+                        </li>
+                        <li class="nav-item flex-fill" role="presentation">
+                            <button class="nav-link w-100 rounded-pill py-2" id="pills-reviewed-tab" data-bs-toggle="pill" data-bs-target="#pills-reviewed" type="button" role="tab">
+                                Reviewed <span class="badge bg-white text-info ms-2">{{ applications_by_status.reviewed|length }}</span>
+                            </button>
+                        </li>
+                        <li class="nav-item flex-fill" role="presentation">
+                            <button class="nav-link w-100 rounded-pill py-2" id="pills-accepted-tab" data-bs-toggle="pill" data-bs-target="#pills-accepted" type="button" role="tab">
+                                Shortlisted <span class="badge bg-white text-success ms-2">{{ applications_by_status.accepted|length }}</span>
+                            </button>
+                        </li>
+                        <li class="nav-item flex-fill" role="presentation">
+                            <button class="nav-link w-100 rounded-pill py-2" id="pills-rejected-tab" data-bs-toggle="pill" data-bs-target="#pills-rejected" type="button" role="tab">
+                                Rejected <span class="badge bg-white text-danger ms-2">{{ applications_by_status.rejected|length }}</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4 pt-0">
+                    <div class="tab-content" id="pills-tabContent">
+                        {% for status, apps in applications_by_status.items() %}
+                        <div class="tab-pane fade {{ 'show active' if status == 'pending' else '' }}" 
+                             id="pills-{{ status }}" role="tabpanel">
+                            {% if apps %}
+                                {% for app in apps %}
+                                <div class="d-flex align-items-center p-3 rounded-4 mb-3 transition-all hover-bg-light" 
+                                     style="border: 1px solid rgba(0,0,0,0.05); background: rgba(255,255,255,0.3);">
+                                    <div class="me-4 pos-relative">
+                                        <img src="{{ url_for('static', filename='uploads/' + app.applicant.profile_pic) }}" 
+                                             class="rounded-circle shadow-sm" width="65" height="65" style="object-fit: cover;">
+                                        <div class="status-indicator bg-{{ 'success' if app.applicant.is_active else 'secondary' }}"></div>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="fw-bold mb-1">{{ app.applicant.full_name }}</h6>
+                                        <div class="text-muted small mb-2"><i class="fas fa-envelope me-1"></i> {{ app.applicant.email }}</div>
+                                        <div class="d-flex gap-2">
+                                            {% if app.applicant.skills %}
+                                                {% for skill in app.applicant.skills.split(',')[:3] %}
+                                                    <span class="badge bg-light text-muted fw-normal" style="font-size: 10px;">{{ skill.strip() }}</span>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="text-muted small mb-2">Applied {{ app.applied_at.strftime('%b %d') }}</div>
+                                        <a href="{{ url_for('employer.view_application', application_id=app.id) }}" 
+                                           class="btn btn-sm btn-primary rounded-pill px-4 shadow-sm transition-all hover-lift">
+                                            Review Candidate
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5 opacity-50">
+                                    <i class="fas fa-users-slash fa-3x mb-3 text-muted"></i>
+                                    <p class="mb-0">No candidates in "{{ status|title }}" status.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Performance & Info -->
+        <div class="col-lg-4">
+            <div class="card border-0 rounded-4 shadow-sm mb-4" style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px);">
+                <div class="card-header bg-transparent border-0 p-4 pb-0">
+                    <h6 class="fw-bold text-uppercase small text-muted">Performance Summary</h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="p-3 bg-primary bg-opacity-10 rounded-4 text-primary me-3">
+                            <i class="fas fa-eye fa-lg"></i>
+                        </div>
+                        <div>
+                            <div class="h4 fw-bold mb-0">{{ job.views_count }}</div>
+                            <div class="text-muted small">Unique Visitors</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="p-3 bg-success bg-opacity-10 rounded-4 text-success me-3">
+                            <i class="fas fa-file-alt fa-lg"></i>
+                        </div>
+                        <div>
+                            <div class="h4 fw-bold mb-0">{{ job.applications_count }}</div>
+                            <div class="text-muted small">Total Applications</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="p-3 bg-info bg-opacity-10 rounded-4 text-info me-3">
+                            <i class="fas fa-percent fa-lg"></i>
+                        </div>
+                        <div>
+                            <div class="h4 fw-bold mb-0">
+                                {{ ( (job.applications_count / job.views_count * 100) | round(1) ) if job.views_count > 0 else 0 }}%
+                            </div>
+                            <div class="text-muted small">Conversion Rate</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px);">
+                <div class="card-header bg-transparent border-0 p-4 pb-0">
+                    <h6 class="fw-bold text-uppercase small text-muted">Quick Snapshot</h6>
+                </div>
+                <div class="card-body p-4 pt-3">
+                    <div class="mb-4">
+                        <label class="d-block small text-muted fw-bold mb-1">COMPENSATION</label>
+                        <div class="fw-bold text-dark h5 mb-0">
+                            {% if job.salary_min %}
+                                ₹{{ "{:,}".format(job.salary_min) }} - ₹{{ "{:,}".format(job.salary_max) }}
+                            {% else %}
+                                Not Disclosed
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="d-block small text-muted fw-bold mb-1">EXPERIENCE REQUIRED</label>
+                        <div class="fw-bold text-dark">{{ job.experience_min }}-{{ job.experience_max }} Years</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="d-block small text-muted fw-bold mb-1">CLOSING DATE</label>
+                        <div class="fw-bold text-dark">
+                            {% if job.application_deadline %}
+                                {{ job.application_deadline.strftime('%B %d, %Y') }}
+                            {% else %}
+                                Until Filled
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="d-grid pt-2">
+                        <button class="btn btn-light border-0 rounded-3 text-primary fw-bold" disabled>
+                            <i class="fas fa-lock me-2"></i> Application Public View
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-all { transition: all 0.3s ease; }
+    .hover-lift:hover { transform: translateY(-3px); }
+    .hover-bg-light:hover { background: rgba(0,0,0,0.03) !important; }
+    
+    .custom-pills .nav-link { 
+        color: #64748b; 
+        font-weight: 600; 
+        border: none;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+    }
+    .custom-pills .nav-link.active { 
+        background-color: #6366f1 !important; 
+        color: white !important; 
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+    .custom-pills .nav-link:not(.active):hover {
+        background-color: rgba(99, 102, 241, 0.05);
+        color: #6366f1;
+    }
+    
+    .status-indicator {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+    .pos-relative { position: relative; }
+    .text-xs { font-size: 0.75rem; }
+</style>
+{% endblock %}

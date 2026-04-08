@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}File Too Large - 413{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="premium-card p-5">
+                <div class="mb-4">
+                    <i class="bi bi-file-earmark-excel-fill text-danger display-1"></i>
+                </div>
+                <h1 class="fw-bold mb-3">File Too Large</h1>
+                <p class="text-muted mb-4">
+                    The file you uploaded exceeds the maximum allowed size (16MB). 
+                    Please compress your file or upload a smaller version.
+                </p>
+                <div class="d-grid gap-2">
+                    <a href="javascript:history.back()" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                        <i class="bi bi-arrow-left me-2"></i> Go Back
+                    </a>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-lg rounded-pill">
+                        Return Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.premium-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    border-radius: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+}
+</style>
+{% endblock %}

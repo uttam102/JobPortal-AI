@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} - {{ job.company }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Top Header Card -->
+    <div class="d-flex justify-content-between align-items-center mb-5 p-4 rounded-4 shadow-lg position-relative overflow-hidden" 
+         style="background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.4);">
+        
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="rounded-4 shadow-sm border border-3 border-white overflow-hidden bg-white hover-scale" style="width: 100px; height: 100px; flex-shrink: 0;">
+                <img src="{{ url_for('static', filename='uploads/' + (job.company_logo or 'default.png')) }}" 
+                     class="w-100 h-100" style="object-fit: cover;" alt="{{ job.company }}">
+            </div>
+            <div>
+                <nav aria-label="breadcrumb" class="mb-2">
+                    <ol class="breadcrumb mb-0 small fw-bold text-uppercase tracking-wider">
+                        <li class="breadcrumb-item"><a href="{{ url_for('jobs.browse_jobs') }}" class="text-decoration-none text-muted">Jobs</a></li>
+                        <li class="breadcrumb-item active text-primary" aria-current="page">{{ job.category.name if job.category else 'General' }}</li>
+                    </ol>
+                </nav>
+                <h1 class="display-6 fw-bold mb-1" style="color:#1e293b;">{{ job.title }}</h1>
+                <div class="d-flex flex-wrap gap-3 align-items-center mt-2">
+                    <span class="badge bg-white shadow-sm border text-dark py-2 px-3 rounded-pill fw-bold">
+                        <i class="fas fa-building me-2 text-primary"></i>{{ job.company }}
+                    </span>
+                    {% if job.location %}
+                    <span class="badge bg-white shadow-sm border text-dark py-2 px-3 rounded-pill fw-bold">
+                        <i class="fas fa-map-marker-alt me-2 text-danger"></i>{{ job.location }}
+                    </span>
+                    {% endif %}
+                    {% if job.job_type %}
+                    <span class="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill fw-bold border border-primary border-opacity-25">
+                        {{ job.job_type }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-none d-lg-block">
+            <button type="button" class="btn btn-light shadow-sm border rounded-pill px-4 py-2 save-job-btn transition-transform"
+                    data-job-id="{{ job.id }}" data-saved="{{ 'true' if is_saved else 'false' }}">
+                <i class="{% if is_saved %}fas{% else %}far{% endif %} fa-bookmark me-2 {% if is_saved %}text-warning{% endif %}"></i>
+                <span class="save-text fw-bold">{% if is_saved %}Saved{% else %}Save Job{% endif %}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Content (Left) -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4 mb-4" style="background: white;">
+                <div class="mb-5">
+                    <h4 class="fw-bold mb-4 border-start border-4 border-primary ps-3">Job Description</h4>
+                    <div class="text-muted leading-relaxed" style="white-space: pre-line; line-height: 1.8; font-size: 1.05rem;">
+                        {{ job.description }}
+                    </div>
+                </div>
+                
+                {% if job.requirements %}
+                <div class="mb-5">
+                    <h4 class="fw-bold mb-4 border-start border-4 border-success ps-3">Requirements</h4>
+                    <div class="text-muted leading-relaxed" style="white-space: pre-line; line-height: 1.8; font-size: 1.05rem;">
+                        {{ job.requirements }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mb-0">
+                    <h4 class="fw-bold mb-4 border-start border-4 border-info ps-3">{% if gap_analysis %}AI Skill Gap Analysis{% else %}Required Expertise{% endif %}</h4>
+                    
+                    {% if gap_analysis %}
+                        <div class="mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%); border: 1px solid rgba(99, 102, 241, 0.2);">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3">
+                                    <div class="position-relative" style="width: 65px; height: 65px;">
+                                        <svg class="w-100 h-100" viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="3" />
+                                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="{% if gap_analysis.match_percentage >= 70 %}#10b981{% elif gap_analysis.match_percentage >= 40 %}#f59e0b{% else %}#ef4444{% endif %}" stroke-width="3" stroke-dasharray="{{ gap_analysis.match_percentage }}, 100" />
+                                        </svg>
+                                        <div class="position-absolute top-50 start-50 translate-middle fw-bolder" style="font-size: 0.9rem; color: #1e293b;">
+                                            {{ gap_analysis.match_percentage|int }}<span style="font-size: 0.7rem;">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1" style="color: #1e293b;">
+                                        {% if gap_analysis.match_percentage >= 70 %}Highly Compatible
+                                        {% elif gap_analysis.match_percentage >= 40 %}Moderate Match
+                                        {% else %}Significant Skill Gap{% endif %}
+                                    </h5>
+                                    <p class="text-muted small mb-0 fw-medium">{{ gap_analysis.total_matched }} of {{ gap_analysis.total_required }} required skills matched exactly.</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 pt-3 border-top border-secondary border-opacity-10">
+                                {% if gap_analysis.matching_skills %}
+                                    <div class="mb-3">
+                                        <strong class="d-block small text-success mb-2 text-uppercase tracking-wider"><i class="fas fa-check-circle me-1"></i> Matching Skills</strong>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for skill in gap_analysis.matching_skills %}
+                                                <span class="badge bg-success bg-opacity-10 text-success py-2 px-3 rounded-pill fw-bold border border-success border-opacity-25">{{ skill|title }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {% if gap_analysis.missing_skills %}
+                                    <div class="mb-3">
+                                        <strong class="d-block small text-danger mb-2 text-uppercase tracking-wider"><i class="fas fa-exclamation-circle me-1"></i> Missing Skills</strong>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for skill in gap_analysis.missing_skills %}
+                                                <span class="badge bg-danger bg-opacity-10 text-danger py-2 px-3 rounded-pill fw-bold border border-danger border-opacity-25">{{ skill|title }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if gap_analysis.extra_skills %}
+                                    <div>
+                                        <strong class="d-block small text-primary mb-2 text-uppercase tracking-wider"><i class="fas fa-plus-circle me-1"></i> Additional Expertise You Bring</strong>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for skill in gap_analysis.extra_skills[:5] %}
+                                                <span class="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill fw-bold border border-primary border-opacity-25">{{ skill|title }}</span>
+                                            {% endfor %}
+                                            {% if gap_analysis.extra_skills|length > 5 %}
+                                                <span class="badge bg-light text-dark border py-2 px-3 rounded-pill fw-bold">+{{ gap_analysis.extra_skills|length - 5 }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            {% if job.required_skills %}
+                                {% for skill in job.get_required_skills_list() %}
+                                    <span class="badge bg-info bg-opacity-10 text-info py-2 px-3 rounded-pill fw-bold border border-info border-opacity-25">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted italic">Skill profile not analyzed.</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar / Apply (Right) -->
+        <div class="col-lg-4">
+            <div class="sticky-top" style="top: 2rem;">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4" 
+                     style="background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.5);">
+                    <div class="card-body p-4">
+                        {% if current_user.is_authenticated and not current_user.is_employer %}
+                            {% if has_applied %}
+                                <div class="text-center py-3">
+                                    <div class="display-6 text-success mb-3"><i class="fas fa-check-circle"></i></div>
+                                    <h5 class="fw-bold">Applied Successfully</h5>
+                                    <p class="text-muted small">Your profile has been submitted to the recruitment team.</p>
+                                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-success w-100 rounded-pill fw-bold py-2">
+                                        Track Progress
+                                    </a>
+                                </div>
+                            {% else %}
+                                <h5 class="fw-bold mb-4">Express Interest</h5>
+                                <form method="post" action="{{ url_for('jobs.apply_job', job_id=job.id) }}" class="needs-validation" novalidate>
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="mb-4">
+                                        <label for="cover_letter" class="form-label fw-bold small text-uppercase tracking-wider text-muted">Cover Letter (Optional)</label>
+                                        <textarea class="form-control bg-light border-0" id="cover_letter" name="cover_letter" rows="5"
+                                                  placeholder="Tell us about your achievements..."></textarea>
+                                    </div>
+                                    {% if current_user.resume %}
+                                    <div class="mb-4 p-3 rounded-4 d-flex align-items-center" style="background: rgba(99, 102, 241, 0.08);">
+                                        <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3 me-3">
+                                            <i class="fas fa-paperclip"></i>
+                                        </div>
+                                        <div style="min-width: 0;">
+                                            <div class="small fw-bold text-muted text-uppercase tracking-wider">Auto-Attached</div>
+                                            <div class="text-dark fw-bold text-truncate" style="font-size: 0.85rem;">{{ current_user.resume }}</div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-primary w-100 py-3 mb-3 shadow-sm transition-hover" 
+                                            style="border-radius: 12px; font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border: none;">
+                                        Apply Now
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary w-100 py-2 rounded-pill fw-bold d-lg-none save-job-btn"
+                                            data-job-id="{{ job.id }}" data-saved="{{ 'true' if is_saved else 'false' }}">
+                                        <i class="{% if is_saved %}fas{% else %}far{% endif %} fa-bookmark me-2"></i>
+                                        <span class="save-text">{% if is_saved %}Saved{% else %}Save Job{% endif %}</span>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% elif not current_user.is_authenticated %}
+                            <div class="text-center py-4">
+                                <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex mb-3">
+                                    <i class="fas fa-lock fa-2x"></i>
+                                </div>
+                                <h5 class="fw-bold">Login to Apply</h5>
+                                <p class="text-muted small mb-4">Secure your future by signing in to our AI matching network.</p>
+                                <div class="d-grid gap-3">
+                                    <a href="{{ url_for('auth.login', next=url_for('jobs.job_detail', job_id=job.id)) }}"
+                                       class="btn btn-primary py-3 fw-bold rounded-4 shadow-sm" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border: none;">
+                                        Sign In
+                                    </a>
+                                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary py-2 fw-bold rounded-4">
+                                        Join for Free
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Job Quick Info -->
+                <div class="card border-0 shadow-sm p-4 rounded-4" style="background: white;">
+                    <h6 class="fw-bold text-dark mb-4 border-bottom pb-2">Listing Overview</h6>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted small fw-bold text-uppercase">Compensation</span>
+                        <span class="fw-bold text-success">
+                            {% if job.salary_min and job.salary_max %}
+                                ₹ {{ job.salary_min }} - ₹ {{ job.salary_max }}
+                            {% elif job.salary_min %}
+                                ₹ {{ job.salary_min }}
+                            {% else %}
+                                Competitive
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted small fw-bold text-uppercase">Experience</span>
+                        <span class="fw-bold text-dark">{{ job.experience_min or 0 }} - {{ job.experience_max or 'Any' }} Yrs</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted small fw-bold text-uppercase">Posted On</span>
+                        <span class="fw-bold text-dark text-end">{{ job.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-scale { transition: transform 0.3s ease; }
+.hover-scale:hover { transform: scale(1.05); }
+.transition-hover { transition: all 0.3s ease; }
+.transition-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(99, 102, 241, 0.2) !important; }
+.transition-transform { transition: transform 0.2s ease; }
+.transition-transform:active { transform: scale(0.95); }
+.tracking-wider { letter-spacing: 0.05em; }
+</style>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const saveBtns = document.querySelectorAll('.save-job-btn');
+    
+    saveBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const jobId = this.dataset.jobId;
+            const isSaved = this.dataset.saved === 'true';
+            
+            this.disabled = true;
+            this.querySelector('i').className = 'fas fa-spinner fa-spin me-2';
+
+            fetch(`/jobs/${jobId}/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                this.disabled = false;
+                const icon = this.querySelector('i');
+                const text = this.querySelector('.save-text');
+                
+                if (data.saved) {
+                    this.dataset.saved = 'true';
+                    icon.className = 'fas fa-bookmark me-2 text-warning';
+                    text.textContent = 'Saved';
+                } else {
+                    this.dataset.saved = 'false';
+                    icon.className = 'far fa-bookmark me-2';
+                    text.textContent = 'Save Job';
+                }
+                
+                showToast(data.saved ? 'Job added to your favorites!' : 'Removed from saved jobs.', data.saved ? 'success' : 'info');
+            })
+            .catch(err => {
+                this.disabled = false;
+                showToast('Authentication required to save jobs.', 'danger');
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

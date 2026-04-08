@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Jobs - Job Recommendation Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== BROWSE JOBS GLASSMORPHISM ===== */
+.browse-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 60%, #f093fb 100%);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+.browse-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -10%;
+    width: 280px; height: 280px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+}
+
+/* Filter glass card */
+.filter-card {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 30px rgba(102,126,234,0.12);
+    margin-bottom: 1.5rem;
+}
+
+/* Job listing card */
+.job-list-card {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 6px 24px rgba(102,126,234,0.10);
+    transition: all 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+.job-list-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #667eea, #764ba2);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.job-list-card:hover {
+    transform: translateY(-4px) translateX(4px);
+    box-shadow: 0 16px 45px rgba(102,126,234,0.2);
+}
+.job-list-card:hover::before { opacity: 1; }
+
+/* Company logo placeholder */
+.company-avatar {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    background: linear-gradient(135deg, rgba(102,126,234,0.12), rgba(118,75,162,0.12));
+    flex-shrink: 0;
+}
+
+/* Skill pill */
+.skill-pill {
+    display: inline-block;
+    background: rgba(102,126,234,0.1);
+    border: 1px solid rgba(102,126,234,0.25);
+    color: #4f46e5;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.18rem 0.6rem;
+    border-radius: 50px;
+    margin: 2px;
+    transition: all 0.2s ease;
+}
+/* Skill match highlight */
+.skill-pill.matched {
+    background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(67,233,123,0.15));
+    border-color: rgba(16,185,129,0.4);
+    color: #059669;
+}
+
+/* Match score badge */
+.match-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50px;
+    white-space: nowrap;
+}
+.match-high { background: linear-gradient(135deg,rgba(16,185,129,0.15),rgba(67,233,123,0.15)); color: #059669; border: 1px solid rgba(16,185,129,0.35); }
+.match-med  { background: linear-gradient(135deg,rgba(79,172,254,0.15),rgba(0,242,254,0.15)); color: #0284c7; border: 1px solid rgba(79,172,254,0.35); }
+.match-low  { background: rgba(148,163,184,0.12); color: #64748b; border: 1px solid rgba(148,163,184,0.3); }
+
+/* Apply button */
+.quick-apply-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.55rem 1.4rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+.quick-apply-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102,126,234,0.5);
+}
+.quick-apply-btn:disabled, .quick-apply-btn.applied {
+    background: linear-gradient(135deg, #43e97b, #38f9d7);
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Salary badge */
+.salary-badge {
+    background: rgba(16,185,129,0.1);
+    color: #059669;
+    border: 1px solid rgba(16,185,129,0.25);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 50px;
+}
+
+/* Skill filter banner */
+.skill-filter-bar {
+    background: linear-gradient(135deg, rgba(102,126,234,0.08), rgba(118,75,162,0.08));
+    border: 1.5px solid rgba(102,126,234,0.25);
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+}
+
+/* Pagination */
+.page-link {
+    border-radius: 10px !important;
+    margin: 0 3px;
+    font-weight: 600;
+    border: none !important;
+    background: rgba(255,255,255,0.8);
+    color: #667eea;
+    transition: all 0.2s ease;
+}
+.page-link:hover, .page-item.active .page-link {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102,126,234,0.4);
+}
+
+/* Toast */
+#browseToast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    z-index: 9999;
+    min-width: 300px;
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    display: none;
+}
+.toast-success-bg { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.toast-error-bg   { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.toast-warn-bg    { background: linear-gradient(135deg, #f6d365, #fda085); }
+
+/* Sidebar glass */
+.sidebar-glass {
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 20px;
+    padding: 1.25rem;
+    box-shadow: 0 6px 24px rgba(102,126,234,0.1);
+    margin-bottom: 1rem;
+    position: sticky;
+    top: 80px;
+}
+/* AI RECOMMENDATION SECTION */
+.ai-recom-box {
+    background: #ffffff;
+    border: 1px solid #eef2f6;
+    border-radius: 28px;
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.08);
+}
+.ai-header-pill {
+    background: rgba(102, 126, 234, 0.1);
+    color: #4f46e5;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.ai-empty-state {
+    background: #fff9f6;
+    border: 1px dashed #ffd8c7;
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+}
+.ai-job-item {
+    background: rgba(248, 250, 252, 0.5);
+    border: 1px solid #eef2f6;
+    border-radius: 18px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+.ai-job-item:hover {
+    background: #ffffff;
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.12);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Toast -->
+<div id="browseToast"></div>
+
+<!-- Applied job IDs + Recommended jobs from server -->
+<script id="applied-jobs-data" type="application/json">{{ applied_job_ids|tojson }}</script>
+<script id="user-skills-data" type="application/json">{{ user_skills|tojson }}</script>
+
+<!-- Hero -->
+<div class="browse-hero">
+    <div style="position:relative;z-index:2;">
+        <h1 style="font-weight:900;font-size:2.2rem;margin-bottom:0.5rem;">
+            <i class="fas fa-briefcase me-3"></i>Browse Jobs
+        </h1>
+        <p style="opacity:0.88;margin:0;font-size:1rem;">
+            {% if current_user.is_authenticated and user_skills %}
+                Showing <strong>{{ jobs.total }}</strong> jobs — 
+                <span style="background:rgba(255,255,255,0.25);border-radius:50px;padding:0.2rem 0.7rem;">
+                    ✨ Skill-matched results highlighted
+                </span>
+            {% else %}
+                {{ jobs.total }} jobs available — Login & add skills to see your match score
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- ==============================================
+     AI JOBS FOR YOU SECTION (Inspired by screenshot)
+     ============================================== -->
+<div class="ai-recom-box">
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <span style="font-size:1.5rem;">🤖</span>
+        <h5 class="fw-bold mb-0">AI Jobs For You</h5>
+        <span class="ai-header-pill">Based on your skills</span>
+    </div>
+
+    {% if not current_user.is_authenticated %}
+    <div class="ai-empty-state">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🎯</div>
+        <h5 class="fw-bold">Login to unlock AI Job Recommendations!</h5>
+        <p class="text-muted mb-4 small">Our AI analyses your profile to find the best matching jobs for you.</p>
+        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary" style="border-radius:12px;padding:0.6rem 2rem;font-weight:600;">
+            <i class="fas fa-sign-in-alt me-2"></i>Login Now →
+        </a>
+    </div>
+    {% elif not user_skills %}
+    <div class="ai-empty-state">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🎯</div>
+        <h5 class="fw-bold">Add your skills to unlock AI Job Recommendations!</h5>
+        <p class="text-muted mb-4 small">Our AI analyses your skills and finds the best matching jobs for you. The more skills you add, the better the matches!</p>
+        <a href="{{ url_for('auth.profile') }}" class="btn btn-primary" style="border-radius:12px;padding:0.8rem 2rem;background:linear-gradient(135deg, #667eea, #764ba2);border:none;font-weight:700;">
+            <i class="fas fa-edit me-2"></i>Add Skills + AI Resume Parser →
+        </a>
+    </div>
+    {% elif recommended_jobs %}
+    <div class="row g-3">
+        {% for item in recommended_jobs %}
+        <div class="col-md-4">
+            <div class="ai-job-item d-flex flex-column">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:0.72rem;border-radius:50px;padding:0.3rem 0.6rem;">
+                        <i class="fas fa-check-circle me-1"></i>{{ item.match_pct }}% Match
+                    </span>
+                    {% if item.job.id in applied_job_ids %}
+                    <i class="fas fa-check-circle text-success" title="Already applied"></i>
+                    {% endif %}
+                </div>
+                <h6 class="fw-bold mb-1"><a href="{{ url_for('jobs.job_detail', job_id=item.job.id) }}" class="text-decoration-none text-dark">{{ item.job.title }}</a></h6>
+                <p class="small text-muted mb-3"><i class="fas fa-building me-1"></i>{{ item.job.company }}</p>
+                <div class="mt-auto">
+                    <div class="mb-3">
+                        {% for s in item.matched_skills[:3] %}<span class="skill-pill matched small" style="font-size:0.65rem;">{{ s }}</span>{% endfor %}
+                        {% if item.matched_skills|length > 3 %}<span class="text-muted small" style="font-size:0.65rem;">+{{ item.matched_skills|length - 3 }}</span>{% endif %}
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100 browse-apply-btn" id="browse-apply-recom-{{ item.job.id }}" data-job-id="{{ item.job.id }}" style="border-radius:10px;font-weight:700;">
+                        Quick Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ai-empty-state">
+        <p class="text-muted mb-0 small">No high-match jobs found yet. Try broadening your skills in your profile!</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Filter Form -->
+<div class="filter-card">
+    <form method="get" id="filterForm">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold small text-muted">
+                    <i class="fas fa-search me-1"></i>Search
+                </label>
+                <input type="text" class="form-control" name="search"
+                       placeholder="Job title, company, skills..."
+                       value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">
+                    <i class="fas fa-map-marker-alt me-1"></i>Location
+                </label>
+                <input type="text" class="form-control" name="location"
+                       placeholder="City, Remote..."
+                       value="{{ request.args.get('location', '') }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">
+                    <i class="fas fa-clock me-1"></i>Type
+                </label>
+                <select name="job_type" class="form-select">
+                    <option value="">Any type</option>
+                    {% for t in ['Full-time','Part-time','Remote','Contract','Internship'] %}
+                    <option value="{{ t }}" {% if request.args.get('job_type') == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold small text-muted">
+                    <i class="fas fa-folder me-1"></i>Category
+                </label>
+                <select name="category" class="form-select">
+                    <option value="">All categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.args.get('category')|int == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1 fw-bold">
+                    <i class="fas fa-filter me-1"></i>Filter
+                </button>
+                <a href="{{ url_for('jobs.browse_jobs') }}" class="btn btn-outline-secondary" title="Clear filters">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </div>
+
+        {% if current_user.is_authenticated and user_skills %}
+        <div class="mt-3 d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-semibold small text-muted">Your skills:</span>
+            {% for skill in user_skills[:8] %}
+            <span class="skill-pill">{{ skill }}</span>
+            {% endfor %}
+            {% if user_skills|length > 8 %}
+            <span class="skill-pill">+{{ user_skills|length - 8 }} more</span>
+            {% endif %}
+            <a href="{{ url_for('auth.profile') }}" class="btn btn-sm ms-auto" 
+               style="background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.1));color:#667eea;border:1px solid rgba(102,126,234,0.3);border-radius:10px;font-size:0.8rem;">
+               <i class="fas fa-edit me-1"></i>Update Skills
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Results -->
+<div class="row g-0">
+    <div class="col-12">
+
+        {% if jobs.items %}
+
+        <!-- Result count bar -->
+        <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+            <span class="fw-semibold text-muted" style="font-size:0.9rem;">
+                Showing {{ (jobs.page - 1) * jobs.per_page + 1 }}–{{ [jobs.page * jobs.per_page, jobs.total]|min }}
+                of <strong>{{ jobs.total }}</strong> jobs
+            </span>
+            {% if current_user.is_authenticated and user_skills %}
+            <span style="font-size:0.82rem;color:#667eea;font-weight:600;">
+                <i class="fas fa-circle me-1" style="color:#10b981;"></i>Green = skill match
+            </span>
+            {% endif %}
+        </div>
+
+        {% for job in jobs.items %}
+        <!-- Calculate skill overlap in Jinja -->
+        {% set job_skills = job.get_required_skills_list() %}
+        {% set matched = [] %}
+        {% for s in job_skills %}
+            {% for u in user_skills %}
+                {% if s.lower() == u.lower() and s not in matched %}
+                    {% set _ = matched.append(s) %}
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+        {% set match_pct = ((matched|length / job_skills|length * 100)|int) if job_skills|length > 0 else 0 %}
+
+        <div class="job-list-card">
+            <div class="d-flex align-items-start gap-3">
+                <!-- Logo -->
+                <div class="company-avatar" style="width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;">
+                    {% if job.company_logo and job.company_logo not in ['default.png', ''] %}
+                    <img src="{{ url_for('static', filename='uploads/' + job.company_logo) }}" 
+                         width="52" height="52" style="border-radius:14px;object-fit:cover;" alt="Logo">
+                    {% else %}
+                    {% set grad_seed = loop.index0 % 4 %}
+                    <div class="d-flex align-items-center justify-content-center text-white fw-bold fs-4 bg-gradient-brand-{{ grad_seed }}" style="width:100%; height:100%;">
+                        {{ job.company[0].upper() if job.company else 'C' }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Main content -->
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color:#1e293b;">
+                                <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}" 
+                                   style="text-decoration:none;color:inherit;">
+                                    {{ job.title }}
+                                </a>
+                            </h5>
+                            <div class="text-muted" style="font-size:0.88rem;margin-top:0.2rem;">
+                                <i class="fas fa-building me-1"></i>{{ job.company }}
+                                {% if job.location %}
+                                <span class="ms-2"><i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Match score (only for logged-in users with skills) -->
+                        {% if current_user.is_authenticated and user_skills %}
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            {% if match_pct >= 60 %}
+                            <span class="match-score match-high">
+                                <i class="fas fa-fire"></i>{{ match_pct }}% match
+                            </span>
+                            {% elif match_pct >= 25 %}
+                            <span class="match-score match-med">
+                                <i class="fas fa-thumbs-up"></i>{{ match_pct }}% match
+                            </span>
+                            {% elif job_skills|length > 0 %}
+                            <span class="match-score match-low">
+                                <i class="fas fa-circle"></i>{{ match_pct }}% match
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Meta row -->
+                    <div class="d-flex flex-wrap gap-2 mt-2 mb-2">
+                        {% if job.job_type %}
+                        <span class="skill-pill" style="background:rgba(118,75,162,0.1);border-color:rgba(118,75,162,0.25);color:#7c3aed;">
+                            <i class="fas fa-clock me-1"></i>{{ job.job_type }}
+                        </span>
+                        {% endif %}
+                        {% if job.experience_min is not none %}
+                        <span class="skill-pill">
+                            <i class="fas fa-star me-1"></i>{{ job.experience_min }}{% if job.experience_max %}–{{ job.experience_max }}{% endif %} yrs exp
+                        </span>
+                        {% endif %}
+                        {% if job.salary_min and job.salary_max %}
+                        <span class="salary-badge">
+                            <i class="fas fa-rupee-sign"></i> ₹{{ "{:,}".format(job.salary_min) }}–{{ "{:,}".format(job.salary_max) }}
+                        </span>
+                        {% endif %}
+                        <span class="skill-pill" style="color:#94a3b8;border-color:transparent;background:transparent;">
+                            <i class="fas fa-calendar me-1"></i>{{ job.created_at.strftime('%d %b %Y') }}
+                        </span>
+                    </div>
+
+                    <!-- Required skills with match highlighting -->
+                    {% if job_skills %}
+                    <div class="mb-3">
+                        {% for skill in job_skills[:6] %}
+                        <span class="skill-pill {% if skill in matched %}matched{% endif %}">
+                            {% if skill in matched %}<i class="fas fa-check me-1"></i>{% endif %}{{ skill }}
+                        </span>
+                        {% endfor %}
+                        {% if job_skills|length > 6 %}
+                        <span class="skill-pill">+{{ job_skills|length - 6 }} more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Description snippet -->
+                    {% if job.description %}
+                    <p class="text-muted mb-3" style="font-size:0.87rem;line-height:1.5;">
+                        {{ job.description[:150] }}{% if job.description|length > 150 %}...{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <!-- Action row -->
+                    <div class="d-flex gap-2 flex-wrap align-items-center">
+                        <a href="{{ url_for('jobs.job_detail', job_id=job.id) }}"
+                           class="btn btn-sm btn-outline-primary fw-bold" style="border-radius:10px;">
+                           <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+
+                        {% if current_user.is_authenticated and not current_user.is_employer %}
+                        <button class="quick-apply-btn browse-apply-btn"
+                                id="browse-apply-{{ job.id }}"
+                                data-job-id="{{ job.id }}">
+                            <i class="fas fa-paper-plane me-1"></i>Quick Apply
+                        </button>
+                        <button class="btn btn-sm browse-save-btn"
+                                data-job-id="{{ job.id }}"
+                                style="border-radius:10px;border:1px solid rgba(102,126,234,0.35);color:#667eea;background:rgba(102,126,234,0.08);">
+                            <i class="far fa-bookmark me-1 save-icon-{{ job.id }}"></i>
+                            <span class="save-text-{{ job.id }}">Save</span>
+                        </button>
+                        {% elif not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.login', next=url_for('jobs.job_detail', job_id=job.id)) }}"
+                           class="quick-apply-btn text-decoration-none" style="display:inline-flex;align-items:center;gap:0.3rem;">
+                            <i class="fas fa-sign-in-alt"></i>Login to Apply
+                        </a>
+                        {% endif %}
+
+                        {% if match_pct >= 60 and current_user.is_authenticated and user_skills %}
+                        <span style="font-size:0.78rem;color:#059669;font-weight:600;">
+                            🎯 {{ matched|length }}/{{ job_skills|length }} skills matched!
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Pagination -->
+        <nav aria-label="Jobs pagination" class="mt-4">
+            <ul class="pagination justify-content-center flex-wrap gap-1">
+                <li class="page-item {% if not jobs.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('jobs.browse_jobs', page=jobs.prev_num, search=request.args.get('search',''), location=request.args.get('location',''), job_type=request.args.get('job_type',''), category=request.args.get('category','')) }}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% for p in jobs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if p %}
+                    <li class="page-item {% if p == jobs.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('jobs.browse_jobs', page=p, search=request.args.get('search',''), location=request.args.get('location',''), job_type=request.args.get('job_type',''), category=request.args.get('category','')) }}">{{ p }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not jobs.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('jobs.browse_jobs', page=jobs.next_num, search=request.args.get('search',''), location=request.args.get('location',''), job_type=request.args.get('job_type',''), category=request.args.get('category','')) }}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        {% else %}
+        <div class="filter-card text-center py-5">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🔍</div>
+            <h5 class="fw-bold mb-2">No jobs found</h5>
+            <p class="text-muted mb-3">Try adjusting your filters or search query.</p>
+            <a href="{{ url_for('jobs.browse_jobs') }}" class="btn btn-primary">Clear Filters</a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+// Load applied & user skill data from DOM
+const appliedSet = new Set(JSON.parse(document.getElementById('applied-jobs-data').textContent || '[]'));
+const userSkills  = JSON.parse(document.getElementById('user-skills-data').textContent || '[]');
+
+// Pre-mark applied buttons on page load
+appliedSet.forEach(id => markApplied(id));
+
+function markApplied(jobId) {
+    const btn = document.getElementById('browse-apply-' + jobId);
+    if (btn) {
+        btn.disabled = true;
+        btn.classList.add('applied');
+        btn.innerHTML = '<i class="fas fa-check-circle me-1"></i>Applied';
+    }
+}
+
+// Delegated click for Quick Apply buttons
+document.addEventListener('click', function(e) {
+    const applyBtn = e.target.closest('.browse-apply-btn');
+    if (applyBtn) {
+        const jobId = parseInt(applyBtn.dataset.jobId, 10);
+        browseQuickApply(jobId, applyBtn);
+        return;
+    }
+    const saveBtn = e.target.closest('.browse-save-btn');
+    if (saveBtn) {
+        const jobId = parseInt(saveBtn.dataset.jobId, 10);
+        toggleSave(jobId, saveBtn);
+    }
+});
+
+function browseQuickApply(jobId, btn) {
+    if (appliedSet.has(jobId)) return;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Applying...';
+
+    fetch('/jobs/' + jobId + '/quick-apply', {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json', 
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.requires_login) {
+            showToast('Please login to apply!', 'warn');
+            setTimeout(() => { window.location.href = data.login_url; }, 1500);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Quick Apply';
+            return;
+        }
+        if (data.success || data.already_applied) {
+            appliedSet.add(jobId);
+            markApplied(jobId);
+            showToast(data.message || '✅ Applied!', 'success');
+        } else {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Quick Apply';
+            showToast(data.message || 'Error. Try again.', 'error');
+        }
+    })
+    .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Quick Apply';
+        showToast('Network error.', 'error');
+    });
+}
+
+function toggleSave(jobId, btn) {
+    fetch('/jobs/' + jobId + '/save', {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        const icon = document.querySelector('.save-icon-' + jobId);
+        const txt  = document.querySelector('.save-text-' + jobId);
+        if (data.saved) {
+            icon.className = icon.className.replace('far', 'fas');
+            txt.textContent = 'Saved';
+            btn.style.background = 'linear-gradient(135deg,rgba(102,126,234,0.2),rgba(118,75,162,0.2))';
+            showToast('Job saved!', 'success');
+        } else {
+            icon.className = icon.className.replace('fas', 'far');
+            txt.textContent = 'Save';
+            btn.style.background = 'rgba(102,126,234,0.08)';
+            showToast('Removed from saved.', 'warn');
+        }
+    })
+    .catch(() => showToast('Could not save. Try again.', 'error'));
+}
+
+function showToast(msg, type) {
+    const t = document.getElementById('browseToast');
+    t.className = type === 'success' ? 'toast-success-bg' : type === 'warn' ? 'toast-warn-bg' : 'toast-error-bg';
+    t.id = 'browseToast';
+    t.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : type === 'warn' ? 'exclamation-triangle' : 'times-circle') + ' me-2"></i>' + msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+// Live search: submit form on Enter in search field
+document.querySelector('input[name="search"]').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('filterForm').submit(); }
+});
+</script>
+{% endblock %}

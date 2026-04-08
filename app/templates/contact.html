@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - Job Recommendation Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Contact Info (Left) -->
+        <div class="col-lg-5">
+            <h1 class="display-5 fw-bold mb-4" style="color: #1e293b;">
+                Get in <span style="background: linear-gradient(90deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Touch</span>
+            </h1>
+            <p class="text-muted mb-5 pe-lg-4" style="line-height: 1.8;">
+                Have a question or feedback? We're here to help you accelerate your journey. Connect with our team of career experts and experts.
+            </p>
+            
+            <div class="d-grid gap-4">
+                <div class="d-flex align-items-center gap-4 p-4 rounded-4 bg-white shadow-sm border border-light transition-hover">
+                    <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle">
+                        <i class="fas fa-envelope fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="small fw-bold text-muted text-uppercase tracking-wider">Email Us</div>
+                        <div class="fw-bold fs-5">support@jobportal.ai</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-4 p-4 rounded-4 bg-white shadow-sm border border-light transition-hover">
+                    <div class="p-3 bg-success bg-opacity-10 text-success rounded-circle">
+                        <i class="fas fa-phone fa-lg"></i>
+                    </div>
+                    <div>
+                        <div class="small fw-bold text-muted text-uppercase tracking-wider">Call Support</div>
+                        <div class="fw-bold fs-5">+91 1800-PORTAL</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <h6 class="fw-bold mb-3">Join our Community</h6>
+                <div class="d-flex gap-3">
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm transition-hover" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #1da1f2;"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm transition-hover" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #0a66c2;"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="btn btn-light rounded-circle shadow-sm transition-hover" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #333;"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form (Right Glass Card) -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-lg p-3 p-md-5 position-relative overflow-hidden" 
+                 style="border-radius: 32px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.4);">
+                
+                <!-- Accent Gradient Bar -->
+                <div style="height: 6px; background: linear-gradient(90deg, #6366f1, #a855f7); width: 100%; position: absolute; top: 0; left: 0;"></div>
+
+                <div class="text-center mb-5 mt-3">
+                    <h2 class="fw-bold text-dark">Send Inquiry</h2>
+                </div>
+
+                <form method="post" class="needs-validation" novalidate>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label fw-bold small text-uppercase tracking-wider text-muted">Full Name</label>
+                            <input type="text" class="form-control bg-light border-0 py-3 rounded-3" id="name" placeholder="John Doe" required>
+                            <div class="invalid-feedback">Please enter your name.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-bold small text-uppercase tracking-wider text-muted">Work Email</label>
+                            <input type="email" class="form-control bg-light border-0 py-3 rounded-3" id="email" placeholder="name@career.com" required>
+                            <div class="invalid-feedback">Please enter a valid email.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="subject" class="form-label fw-bold small text-uppercase tracking-wider text-muted">Inquiry Subject</label>
+                            <select class="form-select bg-light border-0 py-3 rounded-3" id="subject" required>
+                                <option value="" disabled selected>Select an option...</option>
+                                <option value="support">Technical Support</option>
+                                <option value="employer">Employer Partnership</option>
+                                <option value="career">Career Advice</option>
+                                <option value="billing">Billing & Payments</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a subject.</div>
+                        </div>
+                        <div class="col-12">
+                            <label for="message" class="form-label fw-bold small text-uppercase tracking-wider text-muted">Message Details</label>
+                            <textarea class="form-control bg-light border-0 py-3 rounded-3" id="message" rows="5" placeholder="Tell us how we can help..." required></textarea>
+                            <div class="invalid-feedback">Please provide your message.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 mt-5 shadow-sm transition-hover" 
+                            style="border-radius: 12px; font-weight: 700; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border: none;">
+                        Submit Feedback
+                    </button>
+                    
+                    <p class="text-center mt-4 small text-muted">Typically replies within 24 business hours.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.transition-hover {
+    transition: all 0.3s ease;
+}
+.transition-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+}
+.tracking-wider { letter-spacing: 0.1em; }
+</style>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Post a Job - Job Recommendation Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0" style="border-radius: 24px; overflow: hidden;">
+                <div class="card-header border-0 bg-white p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h2 class="fw-bold mb-1">Post a New Job</h2>
+                            <p class="text-muted mb-0">Fill in the details to find the best talent</p>
+                        </div>
+                        <div class="icon-wrap bg-primary bg-opacity-10 text-primary p-3 rounded-4">
+                            <i class="fas fa-plus-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" class="needs-validation" novalidate id="postJobForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="row g-4">
+                            <!-- Left Column: Core Info -->
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3 border-start border-4 border-primary ps-3">Core Information</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="title">Job Title *</label>
+                                    <input class="form-control form-control-lg bg-light" id="title" name="title" placeholder="Software Engineer" required minlength="3">
+                                    <div class="invalid-feedback">Please enter a descriptive job title.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="company">Company *</label>
+                                    <input class="form-control form-control-lg bg-light" id="company" name="company" placeholder="Acme Corp" required>
+                                    <div class="invalid-feedback">Company name is required.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="location">Location</label>
+                                    <input class="form-control form-control-lg bg-light" id="location" name="location" placeholder="City, Remote">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="job_type">Job Type</label>
+                                    <select class="form-select form-select-lg bg-light" id="job_type" name="job_type">
+                                        <option value="Full-time">Full-time</option>
+                                        <option value="Part-time">Part-time</option>
+                                        <option value="Remote">Remote</option>
+                                        <option value="Contract">Contract</option>
+                                        <option value="Hybrid">Hybrid</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="category">Category</label>
+                                    <select class="form-select form-select-lg bg-light" id="category" name="category">
+                                        {% for cat in categories %}
+                                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Details & Ranges -->
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3 border-start border-4 border-success ps-3">Details & Expectations</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="description">Description *</label>
+                                    <textarea class="form-control bg-light" id="description" name="description" rows="4" required minlength="20" placeholder="Tell us about the role..."></textarea>
+                                    <div class="invalid-feedback">Please provide a detailed description (min 20 chars).</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold" for="required_skills">Required Skills</label>
+                                    <input class="form-control form-control-lg bg-light" id="required_skills" name="required_skills" placeholder="Skill1, Skill2, Skill3">
+                                    <div class="form-text">Comma-separated list of key skills.</div>
+                                </div>
+                                
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold" for="experience_min">Experience Min (Years)</label>
+                                        <input type="number" class="form-control form-control-lg bg-light" id="exp_min" name="experience_min" min="0" value="0">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold" for="experience_max">Experience Max</label>
+                                        <input type="number" class="form-control form-control-lg bg-light" id="exp_max" name="experience_max" min="0" value="0">
+                                        <div class="invalid-feedback" id="exp-feedback">Must be >= Min.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row g-3 mt-1">
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold" for="salary_min">Min Salary (₹)</label>
+                                        <input type="number" class="form-control form-control-lg bg-light" id="sal_min" name="salary_min" min="0" value="0">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold" for="salary_max">Max Salary (₹)</label>
+                                        <input type="number" class="form-control form-control-lg bg-light" id="sal_max" name="salary_max" min="0" value="0">
+                                        <div class="invalid-feedback" id="sal-feedback">Must be >= Min.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 mt-3">
+                                    <label class="form-label fw-semibold" for="deadline">Application Deadline</label>
+                                    <input type="date" class="form-control form-control-lg bg-light" id="deadline" name="deadline">
+                                    <div class="invalid-feedback">Deadline cannot be in the past.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        
+                        <div class="d-flex flex-wrap gap-3 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm" style="border-radius: 12px; font-weight: 700;">
+                                <i class="fas fa-paper-plane me-2"></i> Publish Job Listing
+                            </button>
+                            <a href="{{ url_for('employer.dashboard') }}" class="btn btn-outline-secondary btn-lg px-5" style="border-radius: 12px;">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Range Consistency Logic
+document.getElementById('postJobForm').addEventListener('submit', function(event) {
+    const sMin = parseInt(document.getElementById('sal_min').value) || 0;
+    const sMax = parseInt(document.getElementById('sal_max').value) || 0;
+    const eMin = parseInt(document.getElementById('exp_min').value) || 0;
+    const eMax = parseInt(document.getElementById('exp_max').value) || 0;
+    const deadline = document.getElementById('deadline').value;
+    
+    let isValid = true;
+
+    // Salary range
+    if (sMax < sMin && sMax > 0) {
+        document.getElementById('sal_max').setCustomValidity('Must be >= min');
+        isValid = false;
+    } else {
+        document.getElementById('sal_max').setCustomValidity('');
+    }
+
+    // Experience range
+    if (eMax < eMin && eMax > 0) {
+        document.getElementById('exp_max').setCustomValidity('Must be >= min');
+        isValid = false;
+    } else {
+        document.getElementById('exp_max').setCustomValidity('');
+    }
+
+    // Deadline check
+    if (deadline) {
+        const dDate = new Date(deadline);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        if (dDate < today) {
+            document.getElementById('deadline').setCustomValidity('Cannot be in past');
+            isValid = false;
+        } else {
+            document.getElementById('deadline').setCustomValidity('');
+        }
+    }
+
+    if (!this.checkValidity() || !isValid) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    this.classList.add('was-validated');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}System Error - Job Recommendation Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg p-5 rounded-5 overflow-hidden position-relative" 
+                 style="background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.4);">
+                
+                <!-- Background Glow -->
+                <div class="position-absolute top-0 start-50 translate-middle-x" style="width: 200px; height: 100px; background: radial-gradient(circle, rgba(239, 68, 68, 0.15), transparent); border-radius: 50%; z-index: -1;"></div>
+
+                <div class="display-1 fw-bold mb-4" style="background: linear-gradient(90deg, #f43f5e, #fb923c); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">500</div>
+                
+                <h2 class="fw-bold text-dark mb-3">System Instability</h2>
+                <p class="text-muted mb-5">Our AI platform is experiencing a momentary recalibration. Our engineers have been notified and are working at warp speed to restore service.</p>
+                
+                <div class="d-grid gap-3">
+                    <button onclick="location.reload()" class="btn btn-danger btn-lg py-3 rounded-pill fw-bold shadow-sm transition-hover" 
+                            style="background: linear-gradient(135deg, #f43f5e, #e11d48); border: none;">
+                        <i class="fas fa-redo me-2"></i>Attempt To Refresh
+                    </a>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-danger btn-lg py-3 rounded-pill fw-bold">
+                        <i class="fas fa-home me-2"></i>Return to Homepage
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.transition-hover { transition: all 0.3s ease; }
+.transition-hover:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(244, 63, 94, 0.2) !important; }
+</style>
+{% endblock %}

@@ -178,7 +178,7 @@ pip install -r requirements.txt
 ## 👥 Support & Development
 
 - **Developer**: Uttam Kalsariya
-- - 📧 Email: [uttamkalsariya2@gmail.com](mailto:uttamkalsariya2@gmail.com)
+- 📧 Email: [uttamkalsariya2@gmail.com](mailto:uttamkalsariya2@gmail.com)
 - 🐙 GitHub: [@uttam-kalsariya](https://github.com/uttam-kalsariya)
 - 💼 LinkedIn: [Uttam Kalsariya](https://www.linkedin.com/in/uttam-kalsariya/)
 - **Version**: 1.0.0
